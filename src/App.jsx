@@ -3,8 +3,9 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/MainLayout";
+import AdminLayout from "./admin/AdminLayout";
 
-// Lazy-loaded pages
+// Lazy-loaded public pages
 const Home = lazy(() => import("./pages/Home"));
 const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetails = lazy(() => import("./pages/PropertyDetails"));
@@ -14,11 +15,15 @@ const OurServices = lazy(() => import("./pages/OurServices"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
 const Custom404 = lazy(() => import("./pages/Custom404"));
 
+// Lazy-loaded admin pages
+const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
+
 function App() {
   return (
     <BrowserRouter>
       <Suspense fallback={null}>
         <Routes>
+          {/* Public Website Routes */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
 
@@ -30,6 +35,11 @@ function App() {
             <Route path="/contact" element={<ContactUs />} />
 
             <Route path="*" element={<Custom404 />} />
+          </Route>
+
+          {/* Admin Dashboard Routes */}
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
           </Route>
         </Routes>
       </Suspense>
