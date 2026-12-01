@@ -5,9 +5,8 @@ export const SITE_CONFIG = {
   description:
     "Discover premium residential properties across Delhi NCR with ESTATELY. Explore luxury villas, apartments, penthouses and exceptional homes.",
 
-  // Replace this after deploying to Vercel.
-  // Example: https://your-project.vercel.app
-  url: "",
+
+  url: "https://estately-drab.vercel.app",
 
   locale: "en_IN",
   language: "en",
