@@ -14,7 +14,7 @@ import "./AdminLayout.css";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, path: "/admin" },
-  { label: "Properties", icon: Building2, path: "/admin/properties", disabled: true },
+  { label: "Properties", icon: Building2, path: "/admin/properties" },
   { label: "Enquiries", icon: MessageSquare, path: "/admin/enquiries", disabled: true },
   { label: "Customer Feedback", icon: Star, path: "/admin/feedback", disabled: true },
 ];

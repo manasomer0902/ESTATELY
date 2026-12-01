@@ -17,6 +17,7 @@ const Custom404 = lazy(() => import("./pages/Custom404"));
 
 // Lazy-loaded admin pages
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
+const AdminProperties = lazy(() => import("./admin/AdminProperties"));
 
 function App() {
   return (
@@ -40,6 +41,7 @@ function App() {
           {/* Admin Dashboard Routes */}
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="properties" element={<AdminProperties />} />
           </Route>
         </Routes>
       </Suspense>
