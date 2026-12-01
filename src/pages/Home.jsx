@@ -6,6 +6,7 @@ import PropertyCategories from "../components/home/PropertyCategories";
 import AboutSection from "../components/home/AboutSection";
 import WhyChooseUs from "../components/home/WhyChooseUs";
 import Testimonials from "../components/home/Testimonials";
+import FeedbackForm from "../components/home/FeedbackForm";
 import PropertyEnquiryCTA from "../components/home/PropertyEnquiryCTA";
 
 function Home() {
@@ -18,6 +19,7 @@ function Home() {
       <AboutSection />
       <WhyChooseUs />
       <Testimonials />
+      <FeedbackForm />
       <PropertyEnquiryCTA />
     </main>
   );

@@ -1,6 +1,7 @@
-import "./FeedbackForm.css";
+
 import { useState } from "react";
 import { Star } from "lucide-react";
+import "./FeedbackForm.css";
 
 function FeedbackForm({ onSubmit }) {
   const [rating, setRating] = useState(0);
@@ -9,12 +10,14 @@ function FeedbackForm({ onSubmit }) {
   const [location, setLocation] = useState("");
   const [review, setReview] = useState("");
 
+  const canSubmit = typeof onSubmit === "function";
+
   const handleSubmit = (event) => {
     event.preventDefault();
 
-    if (!rating || !name.trim() || !review.trim()) return;
+    if (!canSubmit || !rating || !name.trim() || !review.trim()) return;
 
-    onSubmit?.({
+    onSubmit({
       rating,
       name: name.trim(),
       location: location.trim(),
@@ -51,6 +54,7 @@ function FeedbackForm({ onSubmit }) {
                 key={value}
                 type="button"
                 aria-label={`Rate ${value} out of 5 stars`}
+                aria-pressed={rating === value}
                 onMouseEnter={() => setHoverRating(value)}
                 onMouseLeave={() => setHoverRating(0)}
                 onClick={() => setRating(value)}
@@ -111,10 +115,17 @@ function FeedbackForm({ onSubmit }) {
         <button
           type="submit"
           className="feedback-submit-button"
-          disabled={!rating || !name.trim() || !review.trim()}
+          disabled={!canSubmit || !rating || !name.trim() || !review.trim()}
         >
-          Submit Feedback
+          {canSubmit ? "Submit Feedback" : "Submissions Opening Soon"}
         </button>
+
+        {!canSubmit && (
+          <p className="feedback-form-notice">
+            Feedback submissions will be available soon. We're preparing
+            a secure way to receive and review your feedback.
+          </p>
+        )}
       </form>
     </section>
   );
