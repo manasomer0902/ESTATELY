@@ -1,0 +1,256 @@
+
+/* ==============================
+   ABOUT SECTION
+================================= */
+
+.about-section {
+  position: relative;
+  padding: 115px 0;
+  overflow: hidden;
+  background: var(--color-background);
+}
+
+.about-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 85px;
+}
+
+/* ==============================
+   IMAGE
+================================= */
+
+.about-image-wrapper {
+  position: relative;
+  padding: 0 25px 25px 0;
+}
+
+.about-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--color-card);
+}
+
+.about-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.about-image-wrapper:hover .about-image img {
+  transform: scale(1.045);
+}
+
+.about-image-accent {
+  position: absolute;
+  top: 25px;
+  right: 0;
+  bottom: 0;
+  left: 25px;
+  z-index: -1;
+  border: 1px solid rgba(182, 154, 112, 0.45);
+}
+
+.about-image-caption {
+  position: absolute;
+  right: 25px;
+  bottom: 25px;
+  left: 0;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 15px 18px;
+  background: rgba(20, 21, 19, 0.86);
+  backdrop-filter: blur(12px);
+
+  color: var(--color-sand);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+}
+
+/* ==============================
+   CONTENT
+================================= */
+
+.about-content {
+  padding: 15px 0;
+}
+
+.about-eyebrow {
+  display: block;
+  margin-bottom: 20px;
+
+  color: var(--color-champagne);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 3px;
+}
+
+.about-content h2 {
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 4.2vw, 56px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-white);
+}
+
+.about-content h2 span {
+  color: var(--color-champagne);
+  font-style: italic;
+}
+
+.about-description {
+  max-width: 490px;
+  margin-top: 25px;
+
+  color: var(--color-sand);
+  font-size: 13px;
+  line-height: 1.95;
+}
+
+.about-description.secondary {
+  margin-top: 14px;
+  color: var(--color-stone);
+}
+
+/* ==============================
+   VALUES
+================================= */
+
+.about-divider {
+  height: 1px;
+  margin: 30px 0;
+  background: var(--color-border);
+}
+
+.about-values {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.about-values div {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.about-values span {
+  color: var(--color-champagne);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.about-values p {
+  color: var(--color-white);
+  font-size: 11px;
+}
+
+/* ==============================
+   LINK
+================================= */
+
+.about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+
+  margin-top: 35px;
+  padding-bottom: 10px;
+
+  border-bottom: 1px solid var(--color-champagne);
+  color: var(--color-champagne);
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.about-link svg {
+  transition: transform 0.3s ease;
+}
+
+.about-link:hover svg {
+  transform: translate(4px, -4px);
+}
+
+/* ==============================
+   TABLET
+================================= */
+
+@media (max-width: 1000px) {
+  .about-section {
+    padding: 85px 0;
+  }
+
+  .about-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+
+  .about-content h2 {
+    font-size: 40px;
+  }
+}
+
+/* ==============================
+   MOBILE
+================================= */
+
+@media (max-width: 650px) {
+  .about-section {
+    padding: 65px 0;
+  }
+
+  .about-layout {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+
+  .about-image-wrapper {
+    padding: 0 15px 15px 0;
+  }
+
+  .about-image {
+    aspect-ratio: 4 / 4.2;
+  }
+
+  .about-image-accent {
+    top: 15px;
+    left: 15px;
+  }
+
+  .about-image-caption {
+    right: 15px;
+    bottom: 15px;
+    font-size: 7px;
+    padding: 12px;
+  }
+
+  .about-content h2 {
+    font-size: 39px;
+  }
+
+  .about-description {
+    font-size: 12px;
+  }
+}
+
+/* ==============================
+   REDUCED MOTION
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .about-image img,
+  .about-link svg {
+    transition: none;
+  }
+}

@@ -1,0 +1,221 @@
+
+/* =========================================
+   SERVICES PAGE — ESTATELY
+========================================= */
+
+.services-page,
+.services-page * {
+  box-sizing: border-box;
+}
+
+.services-page {
+  background: #10100f;
+  color: #f2eee7;
+}
+
+/* =========================================
+   SERVICES HERO
+========================================= */
+
+.services-hero {
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  padding: 100px max(7%, calc((100% - 1240px) / 2));
+  background:
+    linear-gradient(90deg, rgba(12, 12, 11, 0.95), rgba(12, 12, 11, 0.55)),
+    url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=768&q=70")
+      center / cover;
+}
+
+.services-hero-content {
+  max-width: 760px;
+}
+
+.services-hero h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(48px, 7vw, 78px);
+  font-weight: 400;
+  line-height: 1.12;
+  margin: 24px 0;
+}
+
+.services-hero h1 em,
+.services-intro h2 em,
+.services-cta h2 em {
+  color: #c5a878;
+  font-weight: 400;
+}
+
+.services-hero p,
+.services-intro p {
+  color: #aaa69e;
+  line-height: 1.9;
+  max-width: 570px;
+  font-size: 14px;
+}
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+.services-intro {
+  max-width: 1240px;
+  margin: auto;
+  padding: 100px 35px 55px;
+}
+
+.services-intro h2,
+.services-cta h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.15;
+  font-weight: 400;
+  max-width: 740px;
+  margin: 20px 0;
+}
+
+/* =========================================
+   SERVICES GRID
+========================================= */
+
+.services-grid-section {
+  max-width: 1240px;
+  padding: 25px 35px 110px;
+  margin: auto;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.service-card {
+  padding: 38px;
+  min-height: 290px;
+  background: #181816;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.service-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(197, 168, 120, 0.5);
+}
+
+.service-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #c5a878;
+  margin-bottom: 35px;
+}
+
+.service-card-top span {
+  color: #77736c;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.service-card h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin: 0 0 14px;
+}
+
+.service-card p {
+  color: #aaa69e;
+  font-size: 13px;
+  line-height: 1.8;
+  max-width: 480px;
+}
+
+.service-card a,
+.services-secondary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #c5a878;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  margin-top: 20px;
+}
+
+.service-card a:hover,
+.services-secondary-link:hover {
+  color: #ead2a8;
+}
+
+/* =========================================
+   CALL TO ACTION
+========================================= */
+
+.services-cta {
+  padding: 100px 25px;
+  text-align: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.services-cta h2 {
+  margin: 20px auto 30px;
+}
+
+.services-cta-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.services-secondary-link {
+  margin-top: 0;
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+  .services-hero {
+    min-height: 500px;
+    padding: 85px 7%;
+  }
+
+  .services-intro {
+    padding: 75px 22px 35px;
+  }
+
+  .services-grid-section {
+    padding: 20px 22px 75px;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-card {
+    padding: 28px;
+    min-height: auto;
+  }
+
+  .services-cta {
+    padding: 75px 22px;
+  }
+}
+
+/* =========================================
+   DESKTOP HERO IMAGE
+========================================= */
+
+@media (min-width: 701px) {
+  .services-hero {
+    background-image:
+      linear-gradient(90deg, rgba(12, 12, 11, 0.95), rgba(12, 12, 11, 0.55)),
+      url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=75");
+  }
+}

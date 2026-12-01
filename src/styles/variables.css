@@ -1,0 +1,51 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap");
+
+:root {
+  /* Brand Colors */
+  --color-charcoal: #141513;
+  --color-background: #141513;
+  --color-secondary-bg: #1c1d1a;
+  --color-card: #242520;
+
+  --color-champagne: #b69a70;
+  --color-sand: #dcd5c9;
+  --color-stone: #a7a397;
+  --color-white: #f5f2ec;
+  --color-border: #35352f;
+
+  /* Status Colors */
+  --color-success: #287a52;
+  --color-error: #b84a43;
+
+  /* Typography */
+  --font-heading: "Playfair Display", serif;
+  --font-body: "Inter", sans-serif;
+
+  /* Layout */
+  --container-width: 1280px;
+  --page-padding: 48px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+  --space-7: 64px;
+  --space-8: 96px;
+
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  /* Transitions */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-smooth: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shadows */
+  --shadow-card: 0 12px 35px rgba(0, 0, 0, 0.2);
+  --shadow-hover: 0 20px 50px rgba(0, 0, 0, 0.35);
+}

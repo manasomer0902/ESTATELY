@@ -1,0 +1,187 @@
+
+.property-enquiry-cta {
+  padding: 80px 0 100px;
+  background: var(--color-secondary-bg);
+}
+
+.property-enquiry-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 65px 70px 28px;
+  background:
+    radial-gradient(
+      circle at 85% 20%,
+      rgba(182, 154, 112, 0.12),
+      transparent 35%
+    ),
+    linear-gradient(135deg, #252620, #191a17);
+  border: 1px solid rgba(182, 154, 112, 0.3);
+}
+
+.property-enquiry-decoration {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-stone);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.property-enquiry-decoration span:first-child {
+  color: var(--color-champagne);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.property-enquiry-content {
+  max-width: 800px;
+  margin: 65px auto 75px;
+  text-align: center;
+}
+
+.property-enquiry-eyebrow {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--color-champagne);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2.5px;
+}
+
+.property-enquiry-content h2 {
+  margin: 0;
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: clamp(38px, 5vw, 65px);
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.property-enquiry-content h2 span {
+  display: block;
+  color: var(--color-champagne);
+}
+
+.property-enquiry-content > p {
+  max-width: 580px;
+  margin: 22px auto 0;
+  color: var(--color-stone);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+.property-enquiry-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.enquiry-primary-button,
+.enquiry-secondary-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 24px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-decoration: none;
+  transition:
+    background var(--transition-normal),
+    color var(--transition-normal),
+    border-color var(--transition-normal),
+    transform var(--transition-normal);
+}
+
+.enquiry-primary-button {
+  color: var(--color-charcoal);
+  background: var(--color-champagne);
+  border: 1px solid var(--color-champagne);
+}
+
+.enquiry-primary-button:hover {
+  background: #c7ad85;
+  border-color: #c7ad85;
+  transform: translateY(-3px);
+}
+
+.enquiry-secondary-button {
+  color: var(--color-white);
+  border: 1px solid rgba(220, 213, 201, 0.35);
+}
+
+.enquiry-secondary-button:hover {
+  color: var(--color-champagne);
+  border-color: var(--color-champagne);
+  transform: translateY(-3px);
+}
+
+.property-enquiry-bottom {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-stone);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 767px) {
+  .property-enquiry-cta {
+    padding: 55px 0 65px;
+  }
+
+  .property-enquiry-panel {
+    padding: 28px 22px 22px;
+  }
+
+  .property-enquiry-decoration {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .property-enquiry-decoration span:first-child {
+    font-size: 11px;
+  }
+
+  .property-enquiry-content {
+    margin: 55px auto;
+  }
+
+  .property-enquiry-content h2 {
+    font-size: 39px;
+  }
+
+  .property-enquiry-content > p {
+    font-size: 13px;
+  }
+
+  .property-enquiry-actions {
+    flex-direction: column;
+  }
+
+  .enquiry-primary-button,
+  .enquiry-secondary-button {
+    width: 100%;
+  }
+
+  .property-enquiry-bottom {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .enquiry-primary-button,
+  .enquiry-secondary-button {
+    transition: none;
+  }
+}

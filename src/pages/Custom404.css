@@ -1,0 +1,117 @@
+
+.not-found-page,
+.not-found-page * {
+  box-sizing: border-box;
+}
+
+.not-found-page {
+  min-height: 75vh;
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 100px 22px;
+  text-align: center;
+  color: #f2eee7;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(197,168,120,.09), transparent 55%),
+    #10100f;
+}
+
+.not-found-decoration {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(90px, 20vw, 240px);
+  letter-spacing: 15px;
+  white-space: nowrap;
+  color: rgba(255,255,255,.018);
+  pointer-events: none;
+}
+
+.not-found-content {
+  position: relative;
+  z-index: 1;
+  max-width: 650px;
+}
+
+.not-found-content h1 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(120px, 23vw, 210px);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -12px;
+  margin: 20px 0;
+  color: #eee8dc;
+}
+
+.not-found-content h1 span {
+  color: #c5a878;
+}
+
+.not-found-content h2 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(25px, 4vw, 36px);
+  font-weight: 400;
+  margin: 0 0 18px;
+}
+
+.not-found-content > p {
+  color: #aaa69e;
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: 490px;
+  margin: 0 auto;
+}
+
+.not-found-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-top: 35px;
+}
+
+.not-found-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,.2);
+  color: #eee8dc;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color .25s ease, color .25s ease;
+}
+
+.not-found-back-button:hover {
+  border-color: #c5a878;
+  color: #c5a878;
+}
+
+.not-found-properties-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 35px;
+  color: #c5a878;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 600;
+}
+
+.not-found-properties-link:hover {
+  color: #ead2a8;
+}
+
+@media (max-width: 480px) {
+  .not-found-content h1 {
+    letter-spacing: -7px;
+  }
+}
