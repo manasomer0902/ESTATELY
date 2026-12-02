@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   Plus,
@@ -11,6 +11,7 @@ import {
   Maximize,
   SlidersHorizontal,
   Pencil,
+  Trash2,
 } from "lucide-react";
 
 import initialProperties from "../data/properties";
@@ -29,14 +30,16 @@ function AdminProperties() {
     const query = search.trim().toLowerCase();
 
     return propertyList.filter((property) => {
+      const searchableValues = [
+        property.title,
+        property.location,
+        property.city,
+        property.propertyType,
+      ];
+
       const matchesSearch =
         !query ||
-        [
-          property.title,
-          property.location,
-          property.city,
-          property.propertyType,
-        ]
+        searchableValues
           .filter(Boolean)
           .some((value) => value.toLowerCase().includes(query));
 
@@ -75,37 +78,78 @@ function AdminProperties() {
       setPropertyList((current) =>
         current.map((property) =>
           property.id === editingProperty.id
-            ? { ...property, ...propertyData, id: property.id }
+            ? {
+                ...property,
+                ...propertyData,
+                id: property.id,
+              }
             : property
         )
       );
     } else {
-      const nextId =
-        Math.max(0, ...propertyList.map((property) => Number(property.id) || 0)) +
-        1;
+      setPropertyList((current) => {
+        const nextId =
+          Math.max(
+            0,
+            ...current.map((property) => Number(property.id) || 0)
+          ) + 1;
 
-      setPropertyList((current) => [
-        { ...propertyData, id: nextId },
-        ...current,
-      ]);
+        return [
+          {
+            ...propertyData,
+            id: nextId,
+          },
+          ...current,
+        ];
+      });
     }
 
     closeForm();
   };
 
+  const handleDeleteProperty = (property) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${property.title}"? This will remove it from the current admin inventory.`
+    );
+
+    if (!confirmed) return;
+
+    setPropertyList((current) =>
+      current.filter((item) => item.id !== property.id)
+    );
+
+    if (editingProperty?.id === property.id) {
+      closeForm();
+    }
+  };
+
   if (showForm) {
     return (
-      <PropertyForm
-        key={editingProperty?.id ?? "new-property"}
-        initialData={editingProperty}
-        onSubmit={handleSaveProperty}
-        onCancel={closeForm}
-      />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={editingProperty?.id ?? "new-property"}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.25 }}
+        >
+          <PropertyForm
+            initialData={editingProperty}
+            onSubmit={handleSaveProperty}
+            onCancel={closeForm}
+          />
+        </motion.div>
+      </AnimatePresence>
     );
   }
 
   return (
-    <div className="admin-properties">
+    <motion.div
+      className="admin-properties"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.3 }}
+    >
       <div className="admin-properties-heading">
         <div>
           <span className="admin-eyebrow">PROPERTY MANAGEMENT</span>
@@ -201,7 +245,7 @@ function AdminProperties() {
                   <th>PRICE</th>
                   <th>DETAILS</th>
                   <th>STATUS</th>
-                  <th>ACTION</th>
+                  <th>ACTIONS</th>
                 </tr>
               </thead>
 
@@ -211,7 +255,8 @@ function AdminProperties() {
                     key={property.id}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, delay: index * 0.04 }}
+                    transition={{ duration: 0.25, delay: index * 0.035 }}
+                    layout
                   >
                     <td>
                       <div className="admin-property-name-cell">
@@ -220,6 +265,7 @@ function AdminProperties() {
                           alt={property.title}
                           loading="lazy"
                         />
+
                         <div>
                           <strong>{property.title}</strong>
                           <span>
@@ -244,10 +290,18 @@ function AdminProperties() {
 
                     <td>
                       <div className="admin-property-details-cell">
-                        <span><BedDouble size={14} /> {property.bedrooms}</span>
-                        <span><Bath size={14} /> {property.bathrooms}</span>
                         <span>
-                          <Maximize size={14} />{" "}
+                          <BedDouble size={14} />
+                          {property.bedrooms}
+                        </span>
+
+                        <span>
+                          <Bath size={14} />
+                          {property.bathrooms}
+                        </span>
+
+                        <span>
+                          <Maximize size={14} />
                           {Number(property.areaSqFt).toLocaleString("en-IN")} sq.ft.
                         </span>
                       </div>
@@ -269,15 +323,26 @@ function AdminProperties() {
                     </td>
 
                     <td>
-                      <button
-                        type="button"
-                        className="admin-property-edit-button"
-                        onClick={() => openEditForm(property)}
-                        aria-label={`Edit ${property.title}`}
-                      >
-                        <Pencil size={14} />
-                        Edit
-                      </button>
+                      <div className="admin-property-actions">
+                        <button
+                          type="button"
+                          className="admin-property-edit-button"
+                          onClick={() => openEditForm(property)}
+                          aria-label={`Edit ${property.title}`}
+                        >
+                          <Pencil size={14} />
+                          Edit
+                        </button>
+
+                        <button
+                          type="button"
+                          className="admin-property-delete-button"
+                          onClick={() => handleDeleteProperty(property)}
+                          aria-label={`Delete ${property.title}`}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </td>
                   </motion.tr>
                 ))}
@@ -288,7 +353,22 @@ function AdminProperties() {
           <div className="admin-properties-empty">
             <Search size={27} />
             <h3>No properties found</h3>
-            <p>Try another search term or change the publication filter.</p>
+            <p>
+              {propertyList.length === 0
+                ? "Your inventory is empty. Add your first property to get started."
+                : "Try another search term or change the publication filter."}
+            </p>
+
+            {propertyList.length === 0 && (
+              <button
+                type="button"
+                className="admin-add-property-button"
+                onClick={openAddForm}
+              >
+                <Plus size={16} />
+                Add Your First Property
+              </button>
+            )}
           </div>
         )}
 
@@ -297,7 +377,7 @@ function AdminProperties() {
           <span>SESSION-ONLY DATA · BACKEND NOT CONNECTED</span>
         </div>
       </section>
-    </div>
+    </motion.div>
   );
 }
 

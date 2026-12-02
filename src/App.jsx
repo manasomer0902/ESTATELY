@@ -9,7 +9,6 @@ import AdminLayout from "./admin/AdminLayout";
 const Home = lazy(() => import("./pages/Home"));
 const Properties = lazy(() => import("./pages/Properties"));
 const PropertyDetails = lazy(() => import("./pages/PropertyDetails"));
-
 const About = lazy(() => import("./pages/About"));
 const OurServices = lazy(() => import("./pages/OurServices"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
@@ -18,6 +17,7 @@ const Custom404 = lazy(() => import("./pages/Custom404"));
 // Lazy-loaded admin pages
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const AdminProperties = lazy(() => import("./admin/AdminProperties"));
+const AdminEnquiries = lazy(() => import("./admin/AdminEnquiries"));
 
 function App() {
   return (
@@ -27,14 +27,11 @@ function App() {
           {/* Public Website Routes */}
           <Route element={<MainLayout />}>
             <Route path="/" element={<Home />} />
-
             <Route path="/properties" element={<Properties />} />
             <Route path="/properties/:slug" element={<PropertyDetails />} />
-
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<OurServices />} />
             <Route path="/contact" element={<ContactUs />} />
-
             <Route path="*" element={<Custom404 />} />
           </Route>
 
@@ -42,6 +39,7 @@ function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="properties" element={<AdminProperties />} />
+            <Route path="enquiries" element={<AdminEnquiries />} />
           </Route>
         </Routes>
       </Suspense>

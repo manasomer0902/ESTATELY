@@ -8,15 +8,20 @@ import {
   Star,
   Settings,
   ArrowUpRight,
-  PanelLeftClose,
 } from "lucide-react";
+
 import "./AdminLayout.css";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard, path: "/admin" },
   { label: "Properties", icon: Building2, path: "/admin/properties" },
-  { label: "Enquiries", icon: MessageSquare, path: "/admin/enquiries", disabled: true },
-  { label: "Customer Feedback", icon: Star, path: "/admin/feedback", disabled: true },
+  { label: "Enquiries", icon: MessageSquare, path: "/admin/enquiries" },
+  {
+    label: "Customer Feedback",
+    icon: Star,
+    path: "/admin/feedback",
+    disabled: true,
+  },
 ];
 
 function AdminLayout() {
@@ -24,7 +29,9 @@ function AdminLayout() {
     <div className="admin-layout">
       <aside className="admin-sidebar">
         <NavLink to="/admin" className="admin-brand">
-          <span>ESTATELY<span className="admin-brand-dot">.</span></span>
+          <span>
+            ESTATELY<span className="admin-brand-dot">.</span>
+          </span>
           <small>ADMINISTRATION</small>
         </NavLink>
 
@@ -42,7 +49,7 @@ function AdminLayout() {
               ) : (
                 <NavLink
                   to={path}
-                  end
+                  end={path === "/admin"}
                   className={({ isActive }) =>
                     `admin-nav-item ${isActive ? "active" : ""}`
                   }
@@ -57,6 +64,7 @@ function AdminLayout() {
 
         <div className="admin-sidebar-bottom">
           <div className="admin-sidebar-label">PREFERENCES</div>
+
           <div className="admin-nav-item admin-nav-disabled">
             <Settings size={18} strokeWidth={1.7} />
             <span>Settings</span>
@@ -80,7 +88,9 @@ function AdminLayout() {
         <header className="admin-topbar">
           <div className="admin-topbar-left">
             <span className="admin-topbar-mark">E.</span>
-            <span>ESTATELY <span>/</span> ADMIN</span>
+            <span>
+              ESTATELY <span>/</span> ADMIN
+            </span>
           </div>
 
           <div className="admin-topbar-right">

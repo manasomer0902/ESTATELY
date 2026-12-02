@@ -25,6 +25,7 @@
 .admin-add-property-button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 9px;
   min-height: 45px;
   padding: 0 16px;
@@ -33,19 +34,13 @@
   border: 1px solid var(--color-champagne);
   font-size: 11px;
   font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
 }
 
-.admin-add-property-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
-
-.admin-add-property-button span {
-  padding-left: 8px;
-  color: #30291f;
-  border-left: 1px solid rgba(23, 24, 19, 0.3);
-  font-size: 8px;
-  letter-spacing: 1px;
+.admin-add-property-button:hover {
+  background: #c9ad84;
+  transform: translateY(-2px);
 }
 
 .admin-property-stats {
@@ -304,6 +299,49 @@
   background: var(--color-champagne);
 }
 
+/* Row actions */
+
+.admin-property-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.admin-property-edit-button,
+.admin-property-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 11px;
+  color: var(--color-champagne);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  font-family: var(--font-body);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-property-edit-button:hover {
+  color: #171813;
+  background: var(--color-champagne);
+  border-color: var(--color-champagne);
+}
+
+.admin-property-delete-button {
+  width: 34px;
+  padding: 0;
+  color: #c98d82;
+}
+
+.admin-property-delete-button:hover {
+  color: #fff;
+  background: #914e45;
+  border-color: #914e45;
+}
+
 .admin-properties-empty {
   display: flex;
   flex-direction: column;
@@ -317,11 +355,14 @@
 
 .admin-properties-empty h3 {
   margin: 15px 0 7px;
+  color: var(--color-white);
   font-size: 20px;
   font-weight: 400;
 }
 
 .admin-properties-empty p {
+  margin-bottom: 18px;
+  color: var(--color-stone);
   font-size: 11px;
 }
 
@@ -354,7 +395,6 @@
 
   .admin-add-property-button {
     width: 100%;
-    justify-content: center;
   }
 
   .admin-property-toolbar {
@@ -374,36 +414,4 @@
     flex-direction: column;
     padding-inline: 15px;
   }
-}
-
-.admin-property-edit-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 0 11px;
-  color: var(--color-champagne);
-  background: transparent;
-  border: 1px solid var(--color-border);
-  font-family: var(--font-body);
-  font-size: 10px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.admin-property-edit-button:hover {
-  color: #171813;
-  background: var(--color-champagne);
-  border-color: var(--color-champagne);
-}
-
-.admin-add-property-button {
-  cursor: pointer;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.admin-add-property-button:not(:disabled):hover {
-  background: #c9ad84;
-  transform: translateY(-2px);
 }

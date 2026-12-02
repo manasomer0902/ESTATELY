@@ -1,72 +1,180 @@
-import { motion } from "framer-motion";
-import { ArrowUpRight, MessageCircle } from "lucide-react";
-import { Link } from "react-router-dom";
 
-import { createWhatsAppUrl } from "../../utils/enquiry";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import "./PropertyEnquiryCTA.css";
 
 function PropertyEnquiryCTA() {
-  const whatsappMessage =
-    "Hello ESTATELY, I would like to enquire about available properties in Delhi NCR.";
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    propertyType: "",
+    message: "",
+  });
 
-  const whatsappLink = createWhatsAppUrl(whatsappMessage);
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+  };
 
   return (
-    <section className="property-enquiry-cta">
+    <section className="property-enquiry-cta" id="property-enquiry">
       <div className="container">
         <motion.div
           className="property-enquiry-panel"
           initial={{ opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.15 }}
           transition={{ duration: 0.75 }}
         >
-          <div className="property-enquiry-decoration">
-            <span>ESTATELY</span>
-            <span>YOUR NEXT CHAPTER STARTS HERE</span>
-          </div>
+          <div className="property-enquiry-heading">
+            <div className="property-enquiry-decoration">
+              <span>ESTATELY</span>
+              <span>YOUR NEXT CHAPTER STARTS HERE</span>
+            </div>
 
-          <div className="property-enquiry-content">
-            <span className="property-enquiry-eyebrow">
-              LET'S FIND YOUR PLACE
-            </span>
+            <div className="property-enquiry-intro">
+              <span className="property-enquiry-eyebrow">
+                LET'S FIND YOUR PLACE
+              </span>
 
-            <h2>
-              Your Next Chapter
-              <span> Begins With the Right Address.</span>
-            </h2>
+              <h2>
+                Your Next Chapter
+                <span> Begins With the Right Address.</span>
+              </h2>
 
-            <p>
-              Whether you're looking for a new home or exploring
-              property opportunities, let's start with what matters
-              most to you.
-            </p>
+              <p>
+                Tell us what you're looking for. Our team will help you
+                explore the right property opportunities.
+              </p>
 
-            <div className="property-enquiry-actions">
-              <Link
-                to="/properties"
-                className="enquiry-primary-button"
-              >
-                <span>EXPLORE PROPERTIES</span>
-                <ArrowUpRight size={18} />
+              <Link to="/properties" className="enquiry-explore-link">
+                EXPLORE PROPERTIES
+                <ArrowUpRight size={17} />
               </Link>
+            </div>
 
-              <a
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="enquiry-secondary-button"
-              >
-                <MessageCircle size={18} />
-                <span>LET'S CONNECT</span>
-              </a>
+            <div className="property-enquiry-bottom">
+              <span>THOUGHTFUL SPACES. MEANINGFUL LIVING.</span>
+              <span>DELHI NCR</span>
             </div>
           </div>
 
-          <div className="property-enquiry-bottom">
-            <span>THOUGHTFUL SPACES. MEANINGFUL LIVING.</span>
-            <span>DELHI NCR</span>
+          <div className="property-enquiry-form-panel">
+            <div className="property-enquiry-form-heading">
+              <span>PERSONAL PROPERTY ASSISTANCE</span>
+              <h3>Tell us what you need.</h3>
+              <p>Share a few details and we'll help you take the next step.</p>
+            </div>
+
+            <form
+              className="property-enquiry-form"
+              onSubmit={handleSubmit}
+            >
+              <div className="property-enquiry-field">
+                <label htmlFor="enquiry-name">Full Name *</label>
+                <input
+                  id="enquiry-name"
+                  name="name"
+                  type="text"
+                  placeholder="Your full name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  maxLength={100}
+                  autoComplete="name"
+                  required
+                />
+              </div>
+
+              <div className="property-enquiry-field">
+                <label htmlFor="enquiry-phone">Phone Number *</label>
+                <input
+                  id="enquiry-phone"
+                  name="phone"
+                  type="tel"
+                  placeholder="Your contact number"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  maxLength={15}
+                  autoComplete="tel"
+                  required
+                />
+              </div>
+
+              <div className="property-enquiry-field">
+                <label htmlFor="enquiry-email">
+                  Email Address <span>(Optional)</span>
+                </label>
+                <input
+                  id="enquiry-email"
+                  name="email"
+                  type="email"
+                  placeholder="Your email address"
+                  value={formData.email}
+                  onChange={handleChange}
+                  maxLength={150}
+                  autoComplete="email"
+                />
+              </div>
+
+              <div className="property-enquiry-field">
+                <label htmlFor="enquiry-property-type">
+                  Interested In
+                </label>
+                <select
+                  id="enquiry-property-type"
+                  name="propertyType"
+                  value={formData.propertyType}
+                  onChange={handleChange}
+                >
+                  <option value="">Select property type</option>
+                  <option value="Residential">Residential</option>
+                  <option value="Commercial">Commercial</option>
+                  <option value="Villa">Villa</option>
+                  <option value="Apartment">Apartment</option>
+                  <option value="Plot">Plot</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div className="property-enquiry-field property-enquiry-message">
+                <label htmlFor="enquiry-message">Your Message</label>
+                <textarea
+                  id="enquiry-message"
+                  name="message"
+                  placeholder="Tell us about your requirements, preferred location or budget..."
+                  value={formData.message}
+                  onChange={handleChange}
+                  rows={4}
+                  maxLength={1000}
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="property-enquiry-submit"
+                disabled
+              >
+                ENQUIRY SUBMISSIONS OPENING SOON
+                <ArrowUpRight size={17} />
+              </button>
+
+              <p className="property-enquiry-form-notice">
+                We're preparing our secure enquiry system. This form
+                isn't accepting submissions yet.
+              </p>
+            </form>
           </div>
         </motion.div>
       </div>
