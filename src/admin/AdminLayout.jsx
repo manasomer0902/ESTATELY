@@ -20,7 +20,6 @@ const navigation = [
     label: "Customer Feedback",
     icon: Star,
     path: "/admin/feedback",
-    disabled: true,
   },
 ];
 
