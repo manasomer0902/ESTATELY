@@ -572,3 +572,123 @@
     width: 100%;
   }
 }
+
+/* =========================================
+   PROPERTY FORM — MOBILE TOUCH REFINEMENT
+========================================= */
+
+@media (max-width: 650px) {
+  .property-form-heading {
+    padding: 0 2px;
+  }
+
+  .property-form-back {
+    min-height: 42px;
+    margin-bottom: 18px;
+  }
+
+  .property-form-field input,
+  .property-form-field select,
+  .property-form-field textarea {
+    font-size: 16px;
+  }
+
+  .property-form-upload-heading {
+    gap: 10px;
+  }
+
+  .property-form-upload-heading > span {
+    align-self: flex-start;
+  }
+
+  .property-main-image-overlay {
+    padding: 11px;
+  }
+
+  .property-main-image-overlay button {
+    min-height: 40px;
+  }
+
+  /* Make gallery actions visible without hover */
+  .property-gallery-make-main {
+    opacity: 1;
+    transform: none;
+    min-height: 36px;
+    font-size: 10px;
+  }
+
+  .property-gallery-remove {
+    width: 32px;
+    height: 32px;
+  }
+
+  .property-form-actions {
+    gap: 10px;
+    padding-bottom: 20px;
+  }
+
+  .property-form-actions button {
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 380px) {
+  .property-form-panel {
+    padding: 16px 12px;
+  }
+
+  .property-form-section-heading {
+    gap: 9px;
+  }
+
+  .property-form-section-heading > span {
+    width: 30px;
+    height: 30px;
+  }
+
+  .property-main-image-preview {
+    height: 185px;
+  }
+
+  .property-main-image-overlay {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .property-gallery-grid {
+    gap: 9px;
+  }
+
+  .property-gallery-make-main {
+    right: 4px;
+    bottom: 4px;
+    left: 4px;
+    padding: 7px 3px;
+    font-size: 9px;
+  }
+}
+
+
+/* Fix spacing in Property Form heading */
+
+.property-form-back {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 24px;
+}
+
+.property-form-heading > .admin-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 650px) {
+  .property-form-back {
+    margin-bottom: 20px;
+  }
+
+  .property-form-heading > .admin-eyebrow {
+    margin-bottom: 10px;
+  }
+}
