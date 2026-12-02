@@ -415,3 +415,204 @@
     padding-inline: 15px;
   }
 }
+
+
+/* =========================================
+   PROPERTY INVENTORY — MOBILE REFINEMENT
+========================================= */
+
+.admin-properties {
+  min-width: 0;
+}
+
+.admin-property-stats article {
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.admin-property-stats article:hover {
+  border-color: rgba(182, 154, 112, 0.45);
+}
+
+/* Tablet and mobile statistics */
+
+@media (max-width: 800px) {
+  .admin-property-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .admin-property-stats article {
+    min-height: 92px;
+    padding: 15px;
+  }
+
+  .admin-property-stats article:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Mobile inventory */
+
+@media (max-width: 600px) {
+  .admin-properties {
+    gap: 23px;
+  }
+
+  .admin-properties-heading {
+    gap: 17px;
+  }
+
+  .admin-properties-heading h1 {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .admin-properties-heading p {
+    max-width: 300px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .admin-add-property-button {
+    min-height: 46px;
+  }
+
+  .admin-property-stats {
+    gap: 10px;
+  }
+
+  .admin-property-stats article {
+    min-height: 85px;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .admin-property-stat-icon {
+    width: 35px;
+    height: 35px;
+  }
+
+  .admin-property-stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-property-stats article span {
+    font-size: 9px;
+  }
+
+  .admin-property-stats article strong {
+    font-size: 22px;
+  }
+
+  .admin-property-list-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .admin-property-list-heading {
+    align-items: flex-end;
+    padding: 20px 15px 17px;
+  }
+
+  .admin-property-list-heading h2 {
+    font-size: 21px;
+  }
+
+  .admin-property-count {
+    font-size: 8px;
+    white-space: nowrap;
+  }
+
+  .admin-property-toolbar {
+    gap: 10px;
+    padding: 0 15px 17px;
+  }
+
+  .admin-property-search {
+    min-height: 43px;
+  }
+
+  .admin-property-status-filter {
+    width: 100%;
+    min-height: 43px;
+  }
+
+  /* Deliberate horizontal table scrolling */
+
+  .admin-property-table-wrap {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-champagne) #24251f;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-property-table {
+    width: 900px;
+    min-width: 900px;
+  }
+
+  .admin-property-table th,
+  .admin-property-table td {
+    padding: 15px 13px;
+  }
+
+  .admin-property-table th:first-child,
+  .admin-property-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding-left: 15px;
+    background: #20211d;
+  }
+
+  .admin-property-table th:first-child {
+    z-index: 3;
+  }
+
+  .admin-property-table tbody tr:hover td:first-child {
+    background: #252620;
+  }
+
+  .admin-property-name-cell {
+    min-width: 230px;
+  }
+
+  .admin-property-name-cell img {
+    width: 58px;
+    height: 47px;
+  }
+
+  .admin-property-list-footer {
+    gap: 8px;
+    padding: 14px 15px;
+    font-size: 7px;
+    line-height: 1.6;
+  }
+}
+
+/* Extra-small phones */
+
+@media (max-width: 380px) {
+  .admin-property-stats article {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .admin-property-stat-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .admin-property-stats article span {
+    font-size: 8px;
+  }
+
+  .admin-property-list-heading h2 {
+    font-size: 19px;
+  }
+}

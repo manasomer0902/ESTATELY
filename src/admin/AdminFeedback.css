@@ -411,3 +411,260 @@
     transition: none;
   }
 }
+
+
+
+/* =========================================
+   CUSTOMER FEEDBACK — MOBILE REFINEMENT
+========================================= */
+
+.admin-feedback {
+  min-width: 0;
+}
+
+.admin-feedback-stat-card {
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.admin-feedback-stat-card:hover {
+  border-color: rgba(182, 154, 112, 0.45);
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .admin-feedback-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .admin-feedback-stat-card {
+    min-height: 110px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .admin-feedback {
+    gap: 23px;
+  }
+
+  .admin-feedback-heading h1 {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .admin-feedback-heading p {
+    max-width: 310px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .admin-feedback-heading-mark {
+    min-height: 40px;
+  }
+
+  /* Statistics */
+
+  .admin-feedback-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-feedback-stat-card {
+    min-height: 105px;
+    padding: 13px;
+  }
+
+  .admin-feedback-stat-top {
+    margin-bottom: 12px;
+  }
+
+  .admin-feedback-stat-top > span {
+    font-size: 9px;
+  }
+
+  .admin-feedback-stat-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .admin-feedback-stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-feedback-stat-card > strong {
+    font-size: 25px;
+  }
+
+  .admin-feedback-stat-note {
+    font-size: 8px;
+  }
+
+  /* Feedback panel */
+
+  .admin-feedback-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .admin-feedback-panel-heading {
+    gap: 10px;
+    padding: 20px 15px 17px;
+  }
+
+  .admin-feedback-panel-heading h2 {
+    font-size: 21px;
+  }
+
+  .admin-feedback-panel-heading p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .admin-feedback-total {
+    font-size: 8px;
+  }
+
+  /* Search and status filter */
+
+  .admin-feedback-toolbar {
+    gap: 10px;
+    padding: 0 15px 17px;
+  }
+
+  .admin-feedback-search {
+    min-height: 43px;
+  }
+
+  .admin-feedback-search input {
+    font-size: 10px;
+  }
+
+  .admin-feedback-filter {
+    min-height: 43px;
+  }
+
+  .admin-feedback-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Status tabs */
+
+  .admin-feedback-tabs {
+    gap: 5px;
+    padding: 0 15px 15px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-feedback-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .admin-feedback-tabs button {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 9px;
+  }
+
+  /* Feedback cards */
+
+  .admin-feedback-card {
+    padding: 18px 15px;
+  }
+
+  .admin-feedback-card-top {
+    gap: 10px;
+  }
+
+  .admin-feedback-card-top h3 {
+    font-size: 12px;
+  }
+
+  .admin-feedback-card-top > div > span {
+    font-size: 9px;
+  }
+
+  .admin-feedback-status {
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+
+  .admin-feedback-rating {
+    margin: 12px 0 9px;
+  }
+
+  .admin-feedback-card > p {
+    font-size: 11px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  /* Empty state */
+
+  .admin-feedback-empty {
+    min-height: 260px;
+    padding: 28px 17px;
+  }
+
+  .admin-feedback-empty-icon {
+    width: 57px;
+    height: 57px;
+    margin-bottom: 18px;
+  }
+
+  .admin-feedback-empty h3 {
+    font-size: 20px;
+  }
+
+  .admin-feedback-empty p {
+    font-size: 10px;
+  }
+
+  .admin-feedback-footer {
+    gap: 8px;
+    padding: 14px 15px;
+    font-size: 7px;
+    line-height: 1.6;
+  }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media (max-width: 380px) {
+  .admin-feedback-stat-card {
+    min-height: 98px;
+    padding: 10px;
+  }
+
+  .admin-feedback-stat-top > span {
+    font-size: 8px;
+  }
+
+  .admin-feedback-stat-card > strong {
+    font-size: 23px;
+  }
+
+  .admin-feedback-panel-heading h2 {
+    font-size: 19px;
+  }
+
+  .admin-feedback-tabs button {
+    padding-inline: 10px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-feedback-stat-card,
+  .admin-feedback-tabs button {
+    transition: none;
+  }
+}

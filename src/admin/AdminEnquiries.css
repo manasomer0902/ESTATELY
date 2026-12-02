@@ -427,3 +427,250 @@
     padding: 15px;
   }
 }
+
+/* =========================================
+   CUSTOMER ENQUIRIES — MOBILE REFINEMENT
+========================================= */
+
+.admin-enquiries {
+  min-width: 0;
+}
+
+.admin-enquiry-stat-card {
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.admin-enquiry-stat-card:hover {
+  border-color: rgba(182, 154, 112, 0.45);
+}
+
+/* TABLET */
+
+@media (max-width: 1000px) {
+  .admin-enquiry-stats {
+    gap: 12px;
+  }
+
+  .admin-enquiry-stat-card {
+    min-height: 110px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  .admin-enquiries {
+    gap: 23px;
+  }
+
+  .admin-enquiries-heading h1 {
+    font-size: 29px;
+    line-height: 1.2;
+  }
+
+  .admin-enquiries-heading p {
+    max-width: 310px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  .admin-enquiries-heading-mark {
+    min-height: 40px;
+  }
+
+  /* Compact statistics */
+
+  .admin-enquiry-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-enquiry-stat-card {
+    min-height: 105px;
+    padding: 13px;
+  }
+
+  .admin-enquiry-stat-top {
+    margin-bottom: 12px;
+  }
+
+  .admin-enquiry-stat-top > span {
+    font-size: 9px;
+  }
+
+  .admin-enquiry-stat-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .admin-enquiry-stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .admin-enquiry-stat-card > strong {
+    font-size: 25px;
+  }
+
+  .admin-enquiry-stat-note {
+    font-size: 8px;
+  }
+
+  /* Main enquiry panel */
+
+  .admin-enquiry-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .admin-enquiry-panel-heading {
+    gap: 10px;
+    padding: 20px 15px 17px;
+  }
+
+  .admin-enquiry-panel-heading h2 {
+    font-size: 21px;
+  }
+
+  .admin-enquiry-panel-heading p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+
+  .admin-enquiry-total {
+    font-size: 8px;
+  }
+
+  /* Search and filter */
+
+  .admin-enquiry-toolbar {
+    gap: 10px;
+    padding: 0 15px 17px;
+  }
+
+  .admin-enquiry-search {
+    min-height: 43px;
+  }
+
+  .admin-enquiry-search input {
+    font-size: 10px;
+  }
+
+  .admin-enquiry-filter {
+    min-height: 43px;
+  }
+
+  .admin-enquiry-filter select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Scrollable table */
+
+  .admin-enquiry-table-wrap {
+    position: relative;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-champagne) #24251f;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-enquiry-table {
+    width: 950px;
+    min-width: 950px;
+  }
+
+  .admin-enquiry-table th,
+  .admin-enquiry-table td {
+    padding: 14px 13px;
+  }
+
+  .admin-enquiry-table th:first-child,
+  .admin-enquiry-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding-left: 15px;
+    background: #20211d;
+  }
+
+  .admin-enquiry-table th:first-child {
+    z-index: 3;
+  }
+
+  .admin-enquiry-table tbody tr:hover td:first-child {
+    background: #252620;
+  }
+
+  .admin-enquiry-customer strong {
+    font-size: 10px;
+  }
+
+  .admin-enquiry-customer span {
+    font-size: 8px;
+  }
+
+  /* Empty state */
+
+  .admin-enquiry-empty {
+    min-height: 260px;
+    padding: 28px 17px;
+  }
+
+  .admin-enquiry-empty-icon {
+    width: 57px;
+    height: 57px;
+    margin-bottom: 18px;
+  }
+
+  .admin-enquiry-empty h3 {
+    font-size: 20px;
+  }
+
+  .admin-enquiry-empty p {
+    font-size: 10px;
+  }
+
+  .admin-enquiry-footer {
+    gap: 8px;
+    padding: 14px 15px;
+    font-size: 7px;
+    line-height: 1.6;
+  }
+}
+
+/* EXTRA SMALL PHONES */
+
+@media (max-width: 380px) {
+  .admin-enquiry-stat-card {
+    min-height: 98px;
+    padding: 10px;
+  }
+
+  .admin-enquiry-stat-top > span {
+    font-size: 8px;
+  }
+
+  .admin-enquiry-stat-card > strong {
+    font-size: 23px;
+  }
+
+  .admin-enquiry-panel-heading h2 {
+    font-size: 19px;
+  }
+
+  .admin-enquiry-search input {
+    font-size: 9px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-enquiry-stat-card {
+    transition: none;
+  }
+}
