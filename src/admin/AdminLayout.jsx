@@ -1,5 +1,5 @@
 
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   LayoutDashboard,
@@ -8,8 +8,10 @@ import {
   Star,
   Settings,
   ArrowUpRight,
+  LogOut,
 } from "lucide-react";
 
+import { supabase } from "../lib/supabaseClient";
 import "./AdminLayout.css";
 
 const navigation = [
@@ -24,6 +26,21 @@ const navigation = [
 ];
 
 function AdminLayout() {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      navigate("/admin/login", { replace: true });
+    } catch (error) {
+      console.error("Admin logout failed:", error);
+      window.alert("Unable to log out. Please try again.");
+    }
+  };
+
   return (
     <div className="admin-layout">
       <aside className="admin-sidebar">
@@ -74,6 +91,15 @@ function AdminLayout() {
             <ArrowUpRight size={16} />
             View public website
           </NavLink>
+
+          <button
+            type="button"
+            className="admin-logout-button"
+            onClick={handleLogout}
+          >
+            <LogOut size={16} />
+            Logout
+          </button>
 
           <div className="admin-sidebar-footer">
             <span className="admin-status-dot" />
