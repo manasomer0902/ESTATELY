@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./components/layout/MainLayout";
 import AdminLayout from "./admin/AdminLayout";
+import ProtectedAdminRoute from "./admin/ProtectedAdminRoute";
 
 // Lazy-loaded public pages
 const Home = lazy(() => import("./pages/Home"));
@@ -40,12 +41,14 @@ function App() {
           {/* Admin Login */}
           <Route path="/admin/login" element={<AdminLogin />} />
 
-          {/* Admin Dashboard Routes */}
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminDashboard />} />
-            <Route path="properties" element={<AdminProperties />} />
-            <Route path="enquiries" element={<AdminEnquiries />} />
-            <Route path="feedback" element={<AdminFeedback />} />
+          {/* Protected Admin Routes */}
+          <Route element={<ProtectedAdminRoute />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<AdminDashboard />} />
+              <Route path="properties" element={<AdminProperties />} />
+              <Route path="enquiries" element={<AdminEnquiries />} />
+              <Route path="feedback" element={<AdminFeedback />} />
+            </Route>
           </Route>
         </Routes>
       </Suspense>

@@ -436,3 +436,29 @@
     transition: none;
   }
 }
+
+
+/* ADMIN ROUTE VERIFICATION */
+
+.admin-route-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 18px;
+  padding: 25px;
+  background: #141513;
+  color: var(--color-champagne);
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.admin-route-loading button {
+  padding: 11px 18px;
+  color: #171713;
+  background: var(--color-champagne);
+  border: 1px solid var(--color-champagne);
+  cursor: pointer;
+}
