@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import {
+  Menu,
+  X,
+  ArrowUpRight,
+  LockKeyhole,
+} from "lucide-react";
+
 import "./Navbar.css";
 
 const navLinks = [
@@ -129,13 +135,24 @@ function Navbar() {
             ))}
           </nav>
 
-          <NavLink
-            to="/properties"
-            className="navbar-cta"
-          >
-            <span>Explore Properties</span>
-            <ArrowUpRight size={17} />
-          </NavLink>
+          <div className="navbar-actions">
+            <NavLink
+              to="/admin/login"
+              className="navbar-admin-link"
+              aria-label="Admin login"
+            >
+              <LockKeyhole size={14} />
+              <span>Admin Login</span>
+            </NavLink>
+
+            <NavLink
+              to="/properties"
+              className="navbar-cta"
+            >
+              <span>Explore Properties</span>
+              <ArrowUpRight size={17} />
+            </NavLink>
+          </div>
 
           <button
             className="navbar-toggle"
@@ -216,6 +233,27 @@ function Navbar() {
                     </NavLink>
                   </motion.div>
                 ))}
+
+                <motion.div variants={linkVariants}>
+                  <NavLink
+                    to="/admin/login"
+                    onClick={closeMenu}
+                    className={({ isActive }) =>
+                      `mobile-nav-link mobile-admin-link ${
+                        isActive ? "active" : ""
+                      }`
+                    }
+                  >
+                    <span className="mobile-nav-number">06</span>
+
+                    <span className="mobile-admin-link-label">
+                      <LockKeyhole size={19} />
+                      Admin Login
+                    </span>
+
+                    <ArrowUpRight size={20} />
+                  </NavLink>
+                </motion.div>
               </nav>
 
               <motion.div

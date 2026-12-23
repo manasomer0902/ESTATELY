@@ -384,3 +384,74 @@
   color: var(--color-champagne);
 }
 
+
+/* ==============================
+   NAVBAR ACTIONS
+================================= */
+
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.navbar-admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-stone);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.navbar-admin-link:hover,
+.navbar-admin-link.active {
+  color: var(--color-champagne);
+}
+
+.navbar-admin-link svg {
+  color: var(--color-champagne);
+}
+
+/* MOBILE ADMIN LOGIN */
+
+.mobile-admin-link {
+  color: var(--color-champagne);
+}
+
+.mobile-admin-link-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mobile-admin-link-label svg {
+  color: var(--color-champagne);
+  flex-shrink: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .navbar-container {
+    width: calc(100% - 48px);
+  }
+
+  .navbar-actions {
+    gap: 14px;
+  }
+
+  .navbar-admin-link {
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 950px) {
+  .navbar-admin-link,
+  .navbar-cta {
+    display: none;
+  }
+}
