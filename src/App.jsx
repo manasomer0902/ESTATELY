@@ -15,6 +15,7 @@ const ContactUs = lazy(() => import("./pages/ContactUs"));
 const Custom404 = lazy(() => import("./pages/Custom404"));
 
 // Lazy-loaded admin pages
+const AdminLogin = lazy(() => import("./admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const AdminProperties = lazy(() => import("./admin/AdminProperties"));
 const AdminEnquiries = lazy(() => import("./admin/AdminEnquiries"));
@@ -35,6 +36,9 @@ function App() {
             <Route path="/contact" element={<ContactUs />} />
             <Route path="*" element={<Custom404 />} />
           </Route>
+
+          {/* Admin Login */}
+          <Route path="/admin/login" element={<AdminLogin />} />
 
           {/* Admin Dashboard Routes */}
           <Route path="/admin" element={<AdminLayout />}>
