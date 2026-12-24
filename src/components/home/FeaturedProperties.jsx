@@ -1,19 +1,56 @@
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-import properties from "../../data/properties";
+import { getFeaturedPublishedProperties } from "../../services/propertyService";
 import PropertyCard from "../property/PropertyCard";
 
 import "./FeaturedProperties.css";
 
 function FeaturedProperties() {
-  const featuredProperties = properties.filter(
-    (property) => property.featured
-  );
+  const [featuredProperties, setFeaturedProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadFeaturedProperties = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const data = await getFeaturedPublishedProperties();
+
+        if (isMounted) {
+          setFeaturedProperties(data);
+        }
+      } catch (err) {
+        console.error("Featured properties loading failed:", err);
+
+        if (isMounted) {
+          setError("Our featured collection is temporarily unavailable.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadFeaturedProperties();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   return (
-    <section className="featured-properties section" id="featured-properties">
+    <section
+      className="featured-properties section"
+      id="featured-properties"
+    >
       <div className="container">
 
         <motion.div
@@ -41,21 +78,46 @@ function FeaturedProperties() {
           </div>
 
           <div className="featured-heading-side">
-            <span>01 — 06</span>
+            <span>
+              {String(featuredProperties.length).padStart(2, "0")}
+            </span>
+
             <span className="featured-heading-line" />
+
             <span>CURATED RESIDENCES</span>
           </div>
         </motion.div>
 
-        <div className="featured-property-grid">
-          {featuredProperties.map((property, index) => (
-            <PropertyCard
-              key={property.id}
-              property={property}
-              index={index}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="featured-loading">
+            <span className="featured-loading-spinner" />
+            <span>EXPLORING THE COLLECTION</span>
+            <p>Discovering exceptional residences...</p>
+          </div>
+        ) : error ? (
+          <div className="featured-empty" role="alert">
+            <p>{error}</p>
+          </div>
+        ) : featuredProperties.length > 0 ? (
+          <div className="featured-property-grid">
+            {featuredProperties.map((property, index) => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                index={index}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="featured-empty">
+            <span>OUR PROPERTY COLLECTION</span>
+            <h3>Exceptional residences are coming soon.</h3>
+            <p>
+              Our curated collection will appear here as new
+              featured properties become available.
+            </p>
+          </div>
+        )}
 
         <motion.div
           className="featured-bottom"

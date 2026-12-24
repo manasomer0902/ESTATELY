@@ -65,6 +65,20 @@ export const getPublishedProperties = async () => {
   return (data || []).map(mapPropertyFromDatabase);
 };
 
+// Fetch published and featured properties for the homepage.
+export const getFeaturedPublishedProperties = async () => {
+  const { data, error } = await supabase
+    .from("properties")
+    .select("*")
+    .eq("published", true)
+    .eq("featured", true)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return (data || []).map(mapPropertyFromDatabase);
+};
+
 // Fetch one published property using its URL slug.
 export const getPublishedPropertyBySlug = async (slug) => {
   const { data, error } = await supabase
