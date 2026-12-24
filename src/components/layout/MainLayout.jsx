@@ -1,13 +1,13 @@
 
 import { Outlet, useLocation } from "react-router-dom";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import SEO from "../common/SEO";
 
 import { PAGE_SEO } from "../../config/seo";
-import properties from "../../data/properties";
+import { getPublishedPropertyBySlug } from "../../services/propertyService";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -23,56 +23,16 @@ function ScrollToTop() {
   return null;
 }
 
-function getPageSEO(pathname) {
-  if (pathname.startsWith("/properties/")) {
-    const slug = pathname.split("/").filter(Boolean).pop();
+function getStaticPageSEO(pathname) {
+  if (pathname === "/") return PAGE_SEO.home;
 
-    const property = properties.find(
-      (item) => item.slug === slug
-    );
+  if (pathname === "/properties") return PAGE_SEO.properties;
 
-    if (!property || property.published !== true) {
-      return {
-        ...PAGE_SEO.notFound,
-        noIndex: true,
-      };
-    }
+  if (pathname === "/about") return PAGE_SEO.about;
 
-    const rawDescription =
-      `${property.description} Located in ${property.location}.`;
+  if (pathname === "/services") return PAGE_SEO.services;
 
-    const description =
-      rawDescription.length > 160
-        ? `${rawDescription.slice(0, 157).trimEnd()}...`
-        : rawDescription;
-
-    return {
-      title: `${property.title} in ${property.city}`,
-      description,
-      image: property.image || "",
-      noIndex: true,
-    };
-  }
-
-  if (pathname === "/") {
-    return PAGE_SEO.home;
-  }
-
-  if (pathname === "/properties") {
-    return PAGE_SEO.properties;
-  }
-
-  if (pathname === "/about") {
-    return PAGE_SEO.about;
-  }
-
-  if (pathname === "/services") {
-    return PAGE_SEO.services;
-  }
-
-  if (pathname === "/contact") {
-    return PAGE_SEO.contact;
-  }
+  if (pathname === "/contact") return PAGE_SEO.contact;
 
   return PAGE_SEO.notFound;
 }
@@ -80,7 +40,82 @@ function getPageSEO(pathname) {
 function MainLayout() {
   const { pathname } = useLocation();
 
-  const pageSEO = getPageSEO(pathname);
+  const [dynamicSEO, setDynamicSEO] = useState(null);
+
+  const isPropertyDetailsPage = pathname.startsWith("/properties/");
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadPropertySEO = async () => {
+      if (!isPropertyDetailsPage) {
+        setDynamicSEO(null);
+        return;
+      }
+
+      const slug = pathname.split("/").filter(Boolean).pop();
+
+      // Avoid showing the previous property's title while loading.
+      setDynamicSEO({
+        title: "Loading Property | ESTATELY",
+        description: PAGE_SEO.properties.description,
+        noIndex: true,
+      });
+
+      try {
+        const property = await getPublishedPropertyBySlug(slug);
+
+        if (!isMounted) return;
+
+        if (!property) {
+          setDynamicSEO({
+            ...PAGE_SEO.notFound,
+            noIndex: true,
+          });
+          return;
+        }
+
+        const rawDescription =
+          `${property.description || ""} Located in ${property.location}.`;
+
+        const description =
+          rawDescription.length > 160
+            ? `${rawDescription.slice(0, 157).trimEnd()}...`
+            : rawDescription;
+
+        setDynamicSEO({
+          title: `${property.title} in ${property.city}`,
+          description,
+          image: property.image || "",
+          noIndex: true,
+        });
+      } catch (error) {
+        console.error("Property SEO loading failed:", error);
+
+        if (isMounted) {
+          setDynamicSEO({
+            title: propertyTitleFallback(slug),
+            description: PAGE_SEO.properties.description,
+            noIndex: true,
+          });
+        }
+      }
+    };
+
+    loadPropertySEO();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname, isPropertyDetailsPage]);
+
+  const pageSEO = isPropertyDetailsPage
+    ? dynamicSEO || {
+        title: "Loading Property | ESTATELY",
+        description: PAGE_SEO.properties.description,
+        noIndex: true,
+      }
+    : getStaticPageSEO(pathname);
 
   return (
     <>
@@ -100,6 +135,10 @@ function MainLayout() {
       <Footer />
     </>
   );
+}
+
+function propertyTitleFallback(slug) {
+  return "Property Details | ESTATELY";
 }
 
 export default MainLayout;
