@@ -21,7 +21,8 @@ import {
   Map,
 } from "lucide-react";
 
-import properties from "../data/properties";
+import { getPublishedPropertyBySlug } from "../services/propertyService";
+
 import {
   getResponsiveImageUrl,
   getResponsiveImageSrcSet,
@@ -30,15 +31,17 @@ import {
 import "./PropertyDetails.css";
 
 const formatPrice = (price) => {
-  if (price >= 10000000) {
-    return `₹${(price / 10000000).toFixed(2).replace(/\.?0+$/, "")} Cr`;
+  const amount = Number(price) || 0;
+
+  if (amount >= 10000000) {
+    return `₹${(amount / 10000000).toFixed(2).replace(/\.?0+$/, "")} Cr`;
   }
 
-  if (price >= 100000) {
-    return `₹${(price / 100000).toFixed(2).replace(/\.?0+$/, "")} Lac`;
+  if (amount >= 100000) {
+    return `₹${(amount / 100000).toFixed(2).replace(/\.?0+$/, "")} Lac`;
   }
 
-  return `₹${price.toLocaleString("en-IN")}`;
+  return `₹${amount.toLocaleString("en-IN")}`;
 };
 
 const nearbyCategories = [
@@ -67,10 +70,49 @@ const nearbyCategories = [
 function PropertyDetails() {
   const { slug } = useParams();
 
-  const property = properties.find((item) => item.slug === slug);
+  const [property, setProperty] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+
+  // Load the requested published property from Supabase.
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadProperty = async () => {
+      try {
+        setLoading(true);
+        setLoadError("");
+        setProperty(null);
+
+        const data = await getPublishedPropertyBySlug(slug);
+
+        if (isMounted) {
+          setProperty(data);
+        }
+      } catch (error) {
+        console.error("Property details loading failed:", error);
+
+        if (isMounted) {
+          setLoadError(
+            "We're unable to load this property right now. Please try again."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadProperty();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [slug]);
 
   const galleryImages = property
     ? [
@@ -80,15 +122,19 @@ function PropertyDetails() {
       ]
     : [];
 
-  const locationDetails = property?.locationDetails;
+  const locationDetails = property?.locationDetails || {};
 
   const previousImage = () => {
+    if (!galleryImages.length) return;
+
     setSelectedImage((current) =>
       current === 0 ? galleryImages.length - 1 : current - 1
     );
   };
 
   const nextImage = () => {
+    if (!galleryImages.length) return;
+
     setSelectedImage((current) =>
       current === galleryImages.length - 1 ? 0 : current + 1
     );
@@ -108,15 +154,11 @@ function PropertyDetails() {
       }
 
       if (event.key === "ArrowLeft") {
-        setSelectedImage((current) =>
-          current === 0 ? galleryImages.length - 1 : current - 1
-        );
+        previousImage();
       }
 
       if (event.key === "ArrowRight") {
-        setSelectedImage((current) =>
-          current === galleryImages.length - 1 ? 0 : current + 1
-        );
+        nextImage();
       }
     };
 
@@ -129,6 +171,53 @@ function PropertyDetails() {
     };
   }, [isViewerOpen, galleryImages.length]);
 
+  // Loading state.
+  if (loading) {
+    return (
+      <main className="property-state-page">
+        <div className="property-state-content">
+          <span className="property-state-label">
+            ESTATELY COLLECTION
+          </span>
+
+          <div className="property-details-loader" />
+
+          <h1>Loading Property</h1>
+
+          <p>
+            Please wait while we prepare the property details.
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  // Database/network error.
+  if (loadError) {
+    return (
+      <main className="property-state-page">
+        <div className="property-state-content">
+          <span className="property-state-label">
+            PROPERTY COLLECTION
+          </span>
+
+          <h1>Something Went Wrong</h1>
+
+          <p>{loadError}</p>
+
+          <button
+            type="button"
+            className="property-state-button"
+            onClick={() => window.location.reload()}
+          >
+            Try Again
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  // Property doesn't exist or isn't published.
   if (!property) {
     return (
       <main className="property-state-page">
@@ -142,29 +231,6 @@ function PropertyDetails() {
           <p>
             The property you're looking for doesn't exist or may have been
             removed.
-          </p>
-
-          <Link to="/properties" className="property-state-button">
-            <ArrowLeft size={17} />
-            Explore Properties
-          </Link>
-        </div>
-      </main>
-    );
-  }
-
-  if (property.published !== true) {
-    return (
-      <main className="property-state-page">
-        <div className="property-state-content">
-          <span className="property-state-label">
-            ESTATELY COLLECTION
-          </span>
-
-          <h1>Details Coming Soon</h1>
-
-          <p>
-            Detailed information for this property will be available soon.
           </p>
 
           <Link to="/properties" className="property-state-button">
@@ -355,7 +421,7 @@ function PropertyDetails() {
                   <Maximize size={21} />
                   <div>
                     <strong>
-                      {property.areaSqFt.toLocaleString("en-IN")}
+                      {Number(property.areaSqFt || 0).toLocaleString("en-IN")}
                     </strong>
                     <span>Sq. Ft.</span>
                   </div>
@@ -548,7 +614,7 @@ function PropertyDetails() {
       </div>
 
       {/* FULL-SCREEN IMAGE VIEWER */}
-      {isViewerOpen && (
+      {isViewerOpen && galleryImages.length > 0 && (
         <div
           className="property-image-viewer"
           role="dialog"

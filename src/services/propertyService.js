@@ -65,6 +65,20 @@ export const getPublishedProperties = async () => {
   return (data || []).map(mapPropertyFromDatabase);
 };
 
+// Fetch one published property using its URL slug.
+export const getPublishedPropertyBySlug = async (slug) => {
+  const { data, error } = await supabase
+    .from("properties")
+    .select("*")
+    .eq("slug", slug)
+    .eq("published", true)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? mapPropertyFromDatabase(data) : null;
+};
+
 // Add a property.
 export const createProperty = async (property) => {
   const { data, error } = await supabase
