@@ -1,6 +1,13 @@
 
 import { supabase } from "../lib/supabaseClient";
 
+import {
+  uploadPropertyImage,
+  uploadPropertyImages,
+  deletePropertyImages,
+  getStoragePathFromUrl,
+} from "./propertyImageService";
+
 // Convert Supabase database fields into the existing React property format.
 export const mapPropertyFromDatabase = (property) => ({
   ...property,
@@ -91,4 +98,95 @@ export const deleteProperty = async (id) => {
     .eq("id", id);
 
   if (error) throw error;
+};
+
+// Save a property with permanent Supabase Storage images.
+export const savePropertyWithImages = async (
+  property,
+  existingProperty = null
+) => {
+  const uploadedPaths = [];
+
+  try {
+    let mainImageUrl = property.image;
+    let galleryUrls = [...(property.gallery || [])];
+
+    // Upload a newly selected main image.
+    if (property.imageFile) {
+      const uploaded = await uploadPropertyImage(property.imageFile);
+
+      mainImageUrl = uploaded.url;
+      uploadedPaths.push(uploaded.path);
+    }
+
+    // Upload newly selected gallery images.
+    if (property.galleryFiles?.length) {
+      const uploadedGallery = await uploadPropertyImages(
+        property.galleryFiles
+      );
+
+      uploadedPaths.push(...uploadedGallery.map((item) => item.path));
+
+      galleryUrls = [
+        ...galleryUrls.filter((url) => !url.startsWith("blob:")),
+        ...uploadedGallery.map((item) => item.url),
+      ];
+    }
+
+    const propertyToSave = {
+      ...property,
+      image: mainImageUrl,
+      gallery: galleryUrls,
+    };
+
+    // Remove temporary browser file references.
+    delete propertyToSave.imageFile;
+    delete propertyToSave.galleryFiles;
+    delete propertyToSave.id;
+    delete propertyToSave.createdAt;
+    delete propertyToSave.verificationStatus;
+
+    const savedProperty = existingProperty
+      ? await updateProperty(existingProperty.id, propertyToSave)
+      : await createProperty(propertyToSave);
+
+    // Remove replaced images only after the database save succeeds.
+    if (existingProperty) {
+      const oldUrls = [
+        ...(existingProperty.image ? [existingProperty.image] : []),
+        ...(existingProperty.gallery || []),
+      ];
+
+      const newUrls = [
+        ...(savedProperty.image ? [savedProperty.image] : []),
+        ...(savedProperty.gallery || []),
+      ];
+
+      const removedPaths = oldUrls
+        .filter((url) => !newUrls.includes(url))
+        .map(getStoragePathFromUrl)
+        .filter(Boolean);
+
+      if (removedPaths.length) {
+        try {
+          await deletePropertyImages(removedPaths);
+        } catch (cleanupError) {
+          console.error("Old property image cleanup failed:", cleanupError);
+        }
+      }
+    }
+
+    return savedProperty;
+  } catch (error) {
+    // Clean up newly uploaded files if saving fails.
+    if (uploadedPaths.length) {
+      try {
+        await deletePropertyImages(uploadedPaths);
+      } catch (cleanupError) {
+        console.error("Uploaded image cleanup failed:", cleanupError);
+      }
+    }
+
+    throw error;
+  }
 };
