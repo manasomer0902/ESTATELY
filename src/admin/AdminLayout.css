@@ -510,3 +510,164 @@
     transition: none;
   }
 }
+
+
+/* LUXURY UNSAVED CHANGES MODAL */
+
+.admin-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 9, 8, 0.78);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+.admin-confirm-modal {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 38px 34px 29px;
+  color: var(--color-white);
+  background: #1d1e1a;
+  border: 1px solid rgba(182, 154, 112, 0.34);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.48);
+  text-align: center;
+}
+
+.admin-confirm-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: #aaa99e;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.admin-confirm-close:hover {
+  color: var(--color-champagne);
+  border-color: rgba(182, 154, 112, 0.5);
+}
+
+.admin-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 21px;
+  color: var(--color-champagne);
+  background: rgba(182, 154, 112, 0.1);
+  border: 1px solid rgba(182, 154, 112, 0.3);
+}
+
+.admin-confirm-eyebrow {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--color-champagne);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.admin-confirm-modal h2 {
+  margin: 0 0 13px;
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: 29px;
+  font-weight: 400;
+}
+
+.admin-confirm-modal > p {
+  max-width: 345px;
+  margin: 0 auto;
+  color: var(--color-stone);
+  font-size: 12px;
+  line-height: 1.85;
+}
+
+.admin-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+  margin-top: 29px;
+}
+
+.admin-confirm-actions button {
+  min-height: 47px;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-confirm-keep {
+  color: var(--color-champagne);
+  background: transparent;
+  border: 1px solid rgba(182, 154, 112, 0.5);
+}
+
+.admin-confirm-keep:hover {
+  color: #171713;
+  background: var(--color-champagne);
+  border-color: var(--color-champagne);
+}
+
+.admin-confirm-discard {
+  color: #171713;
+  background: var(--color-champagne);
+  border: 1px solid var(--color-champagne);
+}
+
+.admin-confirm-discard:hover {
+  background: #d0b58a;
+  border-color: #d0b58a;
+}
+
+.admin-confirm-note {
+  display: block;
+  margin-top: 23px;
+  padding-top: 17px;
+  color: #77776d;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 8px;
+  letter-spacing: 1.3px;
+}
+
+.admin-confirm-close:focus-visible,
+.admin-confirm-actions button:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+  .admin-confirm-modal {
+    padding: 34px 22px 24px;
+  }
+
+  .admin-confirm-modal h2 {
+    font-size: 25px;
+  }
+
+  .admin-confirm-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-confirm-close,
+  .admin-confirm-actions button {
+    transition: none;
+  }
+}

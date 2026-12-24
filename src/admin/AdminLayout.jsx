@@ -1,7 +1,7 @@
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   Building2,
@@ -10,6 +10,8 @@ import {
   Settings,
   ArrowUpRight,
   LogOut,
+  AlertCircle,
+  X,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabaseClient";
@@ -28,7 +30,11 @@ const navigation = [
 
 function AdminLayout() {
   const navigate = useNavigate();
+
   const hasUnsavedChanges = useRef(false);
+  const pendingAction = useRef(null);
+
+  const [showDiscardModal, setShowDiscardModal] = useState(false);
 
   useEffect(() => {
     const markDirty = (event) => {
@@ -52,6 +58,7 @@ function AdminLayout() {
       if (!hasUnsavedChanges.current) return;
 
       const link = event.target.closest?.("a[href]");
+
       const protectedButton = event.target.closest?.(
         ".property-form-back, .property-form-cancel, .admin-logout-button"
       );
@@ -71,24 +78,33 @@ function AdminLayout() {
         if (destination.href === window.location.href) return;
       }
 
-      const confirmed = window.confirm(
-        "You have unsaved property changes.\n\n" +
-        "Press OK to discard your changes and leave this page.\n" +
-        "Press Cancel to keep editing."
-      );
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
 
-      if (!confirmed) {
-        event.preventDefault();
-        event.stopPropagation();
-        return;
+      if (link) {
+        pendingAction.current = {
+          type: "navigate",
+          href: link.href,
+        };
+      } else if (
+        protectedButton.classList.contains("admin-logout-button")
+      ) {
+        pendingAction.current = { type: "logout" };
+      } else {
+        pendingAction.current = {
+          type: "click",
+          element: protectedButton,
+        };
       }
 
-      hasUnsavedChanges.current = false;
+      setShowDiscardModal(true);
     };
 
     document.addEventListener("input", markDirty, true);
     document.addEventListener("change", markDirty, true);
     document.addEventListener("click", handleNavigation, true);
+
     window.addEventListener("beforeunload", handleBeforeUnload);
     window.addEventListener("estately:form-clean", markClean);
 
@@ -96,10 +112,42 @@ function AdminLayout() {
       document.removeEventListener("input", markDirty, true);
       document.removeEventListener("change", markDirty, true);
       document.removeEventListener("click", handleNavigation, true);
+
       window.removeEventListener("beforeunload", handleBeforeUnload);
       window.removeEventListener("estately:form-clean", markClean);
     };
   }, []);
+
+  const keepEditing = () => {
+    pendingAction.current = null;
+    setShowDiscardModal(false);
+  };
+
+  const discardChanges = () => {
+    const action = pendingAction.current;
+
+    pendingAction.current = null;
+    hasUnsavedChanges.current = false;
+    setShowDiscardModal(false);
+
+    if (!action) return;
+
+    if (action.type === "navigate") {
+      const destination = new URL(action.href, window.location.href);
+
+      navigate(
+        `${destination.pathname}${destination.search}${destination.hash}`
+      );
+    }
+
+    if (action.type === "click") {
+      action.element?.click();
+    }
+
+    if (action.type === "logout") {
+      handleLogout();
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -209,6 +257,82 @@ function AdminLayout() {
           <Outlet />
         </motion.div>
       </main>
+
+      {/* CUSTOM UNSAVED CHANGES MODAL */}
+      <AnimatePresence>
+        {showDiscardModal && (
+          <motion.div
+            className="admin-confirm-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget) {
+                keepEditing();
+              }
+            }}
+          >
+            <motion.div
+              className="admin-confirm-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="admin-confirm-title"
+              initial={{ opacity: 0, scale: 0.94, y: 18 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 10 }}
+              transition={{ duration: 0.22 }}
+            >
+              <button
+                type="button"
+                className="admin-confirm-close"
+                onClick={keepEditing}
+                aria-label="Close confirmation"
+              >
+                <X size={17} />
+              </button>
+
+              <div className="admin-confirm-icon">
+                <AlertCircle size={25} strokeWidth={1.5} />
+              </div>
+
+              <span className="admin-confirm-eyebrow">
+                PROPERTY MANAGEMENT
+              </span>
+
+              <h2 id="admin-confirm-title">
+                Unsaved Changes
+              </h2>
+
+              <p>
+                You've made changes to this property that haven't been saved
+                yet. Would you like to continue editing or discard them?
+              </p>
+
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="admin-confirm-keep"
+                  onClick={keepEditing}
+                >
+                  Keep Editing
+                </button>
+
+                <button
+                  type="button"
+                  className="admin-confirm-discard"
+                  onClick={discardChanges}
+                >
+                  Discard Changes
+                </button>
+              </div>
+
+              <span className="admin-confirm-note">
+                YOUR PROPERTY DETAILS ARE NOT SAVED YET
+              </span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
