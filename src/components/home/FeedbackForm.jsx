@@ -1,34 +1,56 @@
-
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { createFeedback } from "../../services/feedbackService";
 import "./FeedbackForm.css";
 
-function FeedbackForm({ onSubmit }) {
+function FeedbackForm() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [name, setName] = useState("");
   const [location, setLocation] = useState("");
   const [review, setReview] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [isError, setIsError] = useState(false);
 
-  const canSubmit = typeof onSubmit === "function";
-
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (!canSubmit || !rating || !name.trim() || !review.trim()) return;
+    if (!rating || !name.trim() || !review.trim() || submitting) {
+      return;
+    }
 
-    onSubmit({
-      rating,
-      name: name.trim(),
-      location: location.trim(),
-      review: review.trim(),
-    });
+    setSubmitting(true);
+    setFeedbackMessage("");
+    setIsError(false);
 
-    setRating(0);
-    setHoverRating(0);
-    setName("");
-    setLocation("");
-    setReview("");
+    try {
+      await createFeedback({
+        rating,
+        name,
+        location,
+        review,
+      });
+
+      setRating(0);
+      setHoverRating(0);
+      setName("");
+      setLocation("");
+      setReview("");
+
+      setFeedbackMessage(
+        "Thank you for sharing your experience! Your feedback has been submitted and is awaiting approval."
+      );
+    } catch (error) {
+      console.error("Feedback submission failed:", error);
+
+      setIsError(true);
+      setFeedbackMessage(
+        "We couldn't submit your feedback right now. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -115,15 +137,26 @@ function FeedbackForm({ onSubmit }) {
         <button
           type="submit"
           className="feedback-submit-button"
-          disabled={!canSubmit || !rating || !name.trim() || !review.trim()}
+          disabled={
+            submitting ||
+            !rating ||
+            !name.trim() ||
+            !review.trim()
+          }
         >
-          {canSubmit ? "Submit Feedback" : "Submissions Opening Soon"}
+          {submitting ? "Submitting..." : "Submit Feedback"}
         </button>
 
-        {!canSubmit && (
-          <p className="feedback-form-notice">
-            Feedback submissions will be available soon. We're preparing
-            a secure way to receive and review your feedback.
+        {feedbackMessage && (
+          <p
+            className="feedback-form-notice"
+            role="status"
+            aria-live="polite"
+            style={{
+              color: isError ? "#d59c96" : "#a8c6a9",
+            }}
+          >
+            {feedbackMessage}
           </p>
         )}
       </form>

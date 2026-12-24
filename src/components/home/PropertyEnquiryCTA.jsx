@@ -1,8 +1,9 @@
-
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+
+import { createEnquiry } from "../../services/enquiryService";
 
 import "./PropertyEnquiryCTA.css";
 
@@ -15,6 +16,10 @@ function PropertyEnquiryCTA() {
     message: "",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [isError, setIsError] = useState(false);
+
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -22,10 +27,58 @@ function PropertyEnquiryCTA() {
       ...previous,
       [name]: value,
     }));
+
+    setFeedbackMessage("");
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (submitting) return;
+
+    const cleanPhone = formData.phone.replace(/[\s()+-]/g, "");
+
+    if (!/^\d{7,15}$/.test(cleanPhone)) {
+      setIsError(true);
+      setFeedbackMessage("Please enter a valid phone number.");
+      return;
+    }
+
+    setSubmitting(true);
+    setFeedbackMessage("");
+    setIsError(false);
+
+    try {
+      await createEnquiry({
+        name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        enquiryType: "Property Assistance",
+        propertyType: formData.propertyType,
+        message: formData.message,
+      });
+
+      setFormData({
+        name: "",
+        phone: "",
+        email: "",
+        propertyType: "",
+        message: "",
+      });
+
+      setFeedbackMessage(
+        "Thank you! Your enquiry has been submitted successfully. Our team will get in touch with you."
+      );
+    } catch (error) {
+      console.error("Property enquiry submission failed:", error);
+
+      setIsError(true);
+      setFeedbackMessage(
+        "We couldn't submit your enquiry right now. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -164,16 +217,26 @@ function PropertyEnquiryCTA() {
               <button
                 type="submit"
                 className="property-enquiry-submit"
-                disabled
+                disabled={submitting}
               >
-                ENQUIRY SUBMISSIONS OPENING SOON
+                {submitting
+                  ? "SUBMITTING..."
+                  : "SUBMIT YOUR ENQUIRY"}
                 <ArrowUpRight size={17} />
               </button>
 
-              <p className="property-enquiry-form-notice">
-                We're preparing our secure enquiry system. This form
-                isn't accepting submissions yet.
-              </p>
+              {feedbackMessage && (
+                <p
+                  className="property-enquiry-form-notice"
+                  role="status"
+                  aria-live="polite"
+                  style={{
+                    color: isError ? "#d59c96" : "#a8c6a9",
+                  }}
+                >
+                  {feedbackMessage}
+                </p>
+              )}
             </form>
           </div>
         </motion.div>
