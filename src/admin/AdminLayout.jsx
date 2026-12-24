@@ -1,4 +1,5 @@
 
+import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -27,6 +28,78 @@ const navigation = [
 
 function AdminLayout() {
   const navigate = useNavigate();
+  const hasUnsavedChanges = useRef(false);
+
+  useEffect(() => {
+    const markDirty = (event) => {
+      if (event.target.closest?.(".property-form")) {
+        hasUnsavedChanges.current = true;
+      }
+    };
+
+    const markClean = () => {
+      hasUnsavedChanges.current = false;
+    };
+
+    const handleBeforeUnload = (event) => {
+      if (!hasUnsavedChanges.current) return;
+
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    const handleNavigation = (event) => {
+      if (!hasUnsavedChanges.current) return;
+
+      const link = event.target.closest?.("a[href]");
+      const protectedButton = event.target.closest?.(
+        ".property-form-back, .property-form-cancel, .admin-logout-button"
+      );
+
+      if (!link && !protectedButton) return;
+
+      if (link) {
+        if (
+          link.target === "_blank" ||
+          link.hasAttribute("download")
+        ) {
+          return;
+        }
+
+        const destination = new URL(link.href, window.location.href);
+
+        if (destination.href === window.location.href) return;
+      }
+
+      const confirmed = window.confirm(
+        "You have unsaved property changes.\n\n" +
+        "Press OK to discard your changes and leave this page.\n" +
+        "Press Cancel to keep editing."
+      );
+
+      if (!confirmed) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+
+      hasUnsavedChanges.current = false;
+    };
+
+    document.addEventListener("input", markDirty, true);
+    document.addEventListener("change", markDirty, true);
+    document.addEventListener("click", handleNavigation, true);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("estately:form-clean", markClean);
+
+    return () => {
+      document.removeEventListener("input", markDirty, true);
+      document.removeEventListener("change", markDirty, true);
+      document.removeEventListener("click", handleNavigation, true);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("estately:form-clean", markClean);
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {

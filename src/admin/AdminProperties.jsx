@@ -122,6 +122,8 @@ function AdminProperties() {
       );
 
       await loadProperties();
+      
+      window.dispatchEvent(new Event("estately:form-clean"));
 
       setShowForm(false);
       setEditingProperty(null);
