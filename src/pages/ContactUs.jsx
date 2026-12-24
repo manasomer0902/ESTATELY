@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowUpRight,
@@ -10,7 +11,8 @@ import {
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 
-import properties from "../data/properties";
+import { getPublishedProperties } from "../services/propertyService";
+
 import {
   ESTATELY_EMAIL,
   createWhatsAppUrl,
@@ -34,10 +36,38 @@ function ContactUs() {
   });
 
   const [feedback, setFeedback] = useState("");
+  const [availableProperties, setAvailableProperties] = useState([]);
+  const [propertiesLoading, setPropertiesLoading] = useState(true);
 
-  const availableProperties = properties.filter(
-    (property) => property.published === true
-  );
+  useEffect(() => {
+    let active = true;
+
+    const loadProperties = async () => {
+      try {
+        const data = await getPublishedProperties();
+
+        if (active) {
+          setAvailableProperties(data);
+        }
+      } catch (error) {
+        console.error("Unable to load enquiry properties:", error);
+
+        if (active) {
+          setAvailableProperties([]);
+        }
+      } finally {
+        if (active) {
+          setPropertiesLoading(false);
+        }
+      }
+    };
+
+    loadProperties();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const selectedProperty = availableProperties.find(
     (property) => property.slug === formData.property
@@ -149,7 +179,7 @@ function ContactUs() {
             </div>
 
             <a
-              href={`https://wa.me/917007527711`}
+              href="https://wa.me/917007527711"
               target="_blank"
               rel="noopener noreferrer"
               className="contact-info-item contact-info-link"
@@ -287,8 +317,13 @@ function ContactUs() {
                 name="property"
                 value={formData.property}
                 onChange={handleChange}
+                disabled={propertiesLoading}
               >
-                <option value="">No specific property</option>
+                <option value="">
+                  {propertiesLoading
+                    ? "Loading properties..."
+                    : "No specific property"}
+                </option>
 
                 {availableProperties.map((property) => (
                   <option key={property.id} value={property.slug}>
