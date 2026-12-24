@@ -15,6 +15,7 @@ export const mapPropertyFromDatabase = (property) => ({
   areaSqFt: Number(property.area_sq_ft),
   locationDetails: property.location_details || {},
   createdAt: property.created_at,
+  verificationStatus: property.verification_status || "pending",
 });
 
 // Convert React property fields into Supabase database fields.
@@ -36,9 +37,10 @@ export const mapPropertyToDatabase = (property) => ({
   amenities: property.amenities || [],
   location_details: property.locationDetails || {},
   published: Boolean(property.published),
+  verification_status: property.verificationStatus || "pending",
 });
 
-// Fetch all properties available to the current user.
+// Fetch all properties available to the current user (admin).
 export const getProperties = async () => {
   const { data, error } = await supabase
     .from("properties")
@@ -50,7 +52,7 @@ export const getProperties = async () => {
   return (data || []).map(mapPropertyFromDatabase);
 };
 
-// Fetch publicly published properties.
+// Fetch only published properties for the public website.
 export const getPublishedProperties = async () => {
   const { data, error } = await supabase
     .from("properties")
@@ -80,7 +82,10 @@ export const createProperty = async (property) => {
 export const updateProperty = async (id, property) => {
   const { data, error } = await supabase
     .from("properties")
-    .update(mapPropertyToDatabase(property))
+    .update({
+      ...mapPropertyToDatabase(property),
+      updated_at: new Date().toISOString(),
+    })
     .eq("id", id)
     .select()
     .single();
@@ -111,7 +116,6 @@ export const savePropertyWithImages = async (
     let mainImageUrl = property.image;
     let galleryUrls = [...(property.gallery || [])];
 
-    // Upload a newly selected main image.
     if (property.imageFile) {
       const uploaded = await uploadPropertyImage(property.imageFile);
 
@@ -119,7 +123,6 @@ export const savePropertyWithImages = async (
       uploadedPaths.push(uploaded.path);
     }
 
-    // Upload newly selected gallery images.
     if (property.galleryFiles?.length) {
       const uploadedGallery = await uploadPropertyImages(
         property.galleryFiles
@@ -139,18 +142,15 @@ export const savePropertyWithImages = async (
       gallery: galleryUrls,
     };
 
-    // Remove temporary browser file references.
     delete propertyToSave.imageFile;
     delete propertyToSave.galleryFiles;
     delete propertyToSave.id;
     delete propertyToSave.createdAt;
-    delete propertyToSave.verificationStatus;
 
     const savedProperty = existingProperty
       ? await updateProperty(existingProperty.id, propertyToSave)
       : await createProperty(propertyToSave);
 
-    // Remove replaced images only after the database save succeeds.
     if (existingProperty) {
       const oldUrls = [
         ...(existingProperty.image ? [existingProperty.image] : []),
@@ -178,7 +178,6 @@ export const savePropertyWithImages = async (
 
     return savedProperty;
   } catch (error) {
-    // Clean up newly uploaded files if saving fails.
     if (uploadedPaths.length) {
       try {
         await deletePropertyImages(uploadedPaths);

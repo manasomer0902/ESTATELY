@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   SlidersHorizontal,
@@ -8,7 +8,7 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 
-import properties from "../data/properties";
+import { getPublishedProperties } from "../services/propertyService";
 import PropertyCard from "../components/property/PropertyCard";
 import "./Properties.css";
 
@@ -43,33 +43,14 @@ const budgetOptions = [
 ];
 
 const budgetRanges = {
-  "under-50-lakh": {
-    min: 0,
-    max: 5000000,
-  },
-  "50-lakh-1-crore": {
-    min: 5000000,
-    max: 10000000,
-  },
-  "1-2-crore": {
-    min: 10000000,
-    max: 20000000,
-  },
-  "2-5-crore": {
-    min: 20000000,
-    max: 50000000,
-  },
-  "5-10-crore": {
-    min: 50000000,
-    max: 100000000,
-  },
-  "above-10-crore": {
-    min: 100000000,
-    max: Infinity,
-  },
+  "under-50-lakh": { min: 0, max: 5000000 },
+  "50-lakh-1-crore": { min: 5000000, max: 10000000 },
+  "1-2-crore": { min: 10000000, max: 20000000 },
+  "2-5-crore": { min: 20000000, max: 50000000 },
+  "5-10-crore": { min: 50000000, max: 100000000 },
+  "above-10-crore": { min: 100000000, max: Infinity },
 };
 
-// Supports older budget URLs created by the previous search component.
 const legacyBudgetValues = {
   "5000000": "under-50-lakh",
   "10000000": "50-lakh-1-crore",
@@ -79,24 +60,17 @@ const legacyBudgetValues = {
   above100000000: "above-10-crore",
 };
 
-const validSortOptions = [
-  "newest",
-  "price-low",
-  "price-high",
-];
+const validSortOptions = ["newest", "price-low", "price-high"];
 
 function getBudgetValue(value) {
-  if (budgetRanges[value]) {
-    return value;
-  }
-
+  if (budgetRanges[value]) return value;
   return legacyBudgetValues[value] || "";
 }
 
 function getPropertySearchText(property) {
   const locationDetails = property.locationDetails || {};
 
-  const searchableValues = [
+  return [
     property.title,
     property.location,
     property.city,
@@ -105,9 +79,7 @@ function getPropertySearchText(property) {
     locationDetails.locality,
     locationDetails.displayAddress,
     locationDetails.city,
-  ];
-
-  return searchableValues
+  ]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
@@ -115,7 +87,6 @@ function getPropertySearchText(property) {
 
 function getCreatedTimestamp(property) {
   const timestamp = new Date(property.createdAt || 0).getTime();
-
   return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
@@ -123,8 +94,49 @@ function Properties() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const [properties, setProperties] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+
+  // Fetch published listings from Supabase.
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadPublishedProperties = async () => {
+      try {
+        setLoading(true);
+        setLoadError("");
+
+        const data = await getPublishedProperties();
+
+        if (isMounted) {
+          setProperties(data);
+        }
+      } catch (error) {
+        console.error("Public property loading failed:", error);
+
+        if (isMounted) {
+          setLoadError(
+            "We're unable to load property listings right now. Please try again."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadPublishedProperties();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // Read filters directly from the URL.
   const search = searchParams.get("location") || "";
+
   const region = regions.includes(searchParams.get("region"))
     ? searchParams.get("region")
     : "All Delhi NCR";
@@ -140,10 +152,9 @@ function Properties() {
     ? requestedSort
     : "newest";
 
-  // Only explicitly published properties are displayed.
   const publishedProperties = useMemo(
     () => properties.filter((property) => property.published === true),
-    []
+    [properties]
   );
 
   // Update one URL parameter without removing the others.
@@ -162,7 +173,6 @@ function Properties() {
   const filteredProperties = useMemo(() => {
     let result = [...publishedProperties];
 
-    // Keyword and location search.
     if (search.trim()) {
       const terms = search
         .trim()
@@ -177,7 +187,6 @@ function Properties() {
       });
     }
 
-    // Region filter.
     if (region !== "All Delhi NCR") {
       result = result.filter(
         (property) =>
@@ -185,23 +194,19 @@ function Properties() {
       );
     }
 
-    // Property type filter.
     if (propertyType !== "All Property Types") {
       result = result.filter(
         (property) => property.propertyType === propertyType
       );
     }
 
-    // Budget range filter.
     const selectedRange = budgetRanges[maxBudget];
 
     if (selectedRange) {
       result = result.filter((property) => {
         const price = Number(property.price);
 
-        if (!Number.isFinite(price)) {
-          return false;
-        }
+        if (!Number.isFinite(price)) return false;
 
         if (selectedRange.max === Infinity) {
           return price > selectedRange.min;
@@ -214,7 +219,6 @@ function Properties() {
       });
     }
 
-    // Sorting.
     if (sortBy === "price-low") {
       result.sort((a, b) => Number(a.price) - Number(b.price));
     } else if (sortBy === "price-high") {
@@ -272,11 +276,14 @@ function Properties() {
               className="properties-result-count"
               aria-live="polite"
             >
-              <span>{filteredProperties.length}</span>
-              {" "}
-              {filteredProperties.length === 1
-                ? "property found"
-                : "properties found"}
+              <span>
+                {loading ? "—" : filteredProperties.length}
+              </span>{" "}
+              {loading
+                ? "loading properties"
+                : filteredProperties.length === 1
+                  ? "property found"
+                  : "properties found"}
             </div>
 
             <div className="properties-toolbar-actions">
@@ -351,9 +358,7 @@ function Properties() {
               </div>
 
               <div className="filter-group">
-                <label htmlFor="listing-region">
-                  REGION
-                </label>
+                <label htmlFor="listing-region">REGION</label>
 
                 <select
                   id="listing-region"
@@ -371,9 +376,7 @@ function Properties() {
               </div>
 
               <div className="filter-group">
-                <label htmlFor="listing-type">
-                  PROPERTY TYPE
-                </label>
+                <label htmlFor="listing-type">PROPERTY TYPE</label>
 
                 <select
                   id="listing-type"
@@ -395,9 +398,7 @@ function Properties() {
               </div>
 
               <div className="filter-group">
-                <label htmlFor="listing-budget">
-                  PRICE RANGE
-                </label>
+                <label htmlFor="listing-budget">PRICE RANGE</label>
 
                 <select
                   id="listing-budget"
@@ -434,7 +435,34 @@ function Properties() {
                 </div>
               )}
 
-              {filteredProperties.length > 0 ? (
+              {loading ? (
+                <div className="properties-loading">
+                  <span className="properties-loading-spinner" />
+                  <span>EXPLORING THE COLLECTION</span>
+                  <h2>Loading Properties</h2>
+                  <p>
+                    Please wait while we bring you the latest listings.
+                  </p>
+                </div>
+              ) : loadError ? (
+                <div className="properties-empty" role="alert">
+                  <div className="empty-icon">
+                    <Search size={25} />
+                  </div>
+
+                  <span>PROPERTY COLLECTION</span>
+                  <h2>Something went wrong.</h2>
+                  <p>{loadError}</p>
+
+                  <button
+                    type="button"
+                    onClick={() => window.location.reload()}
+                    className="empty-clear-button"
+                  >
+                    Try Again
+                  </button>
+                </div>
+              ) : filteredProperties.length > 0 ? (
                 <div className="properties-grid">
                   {filteredProperties.map((property, index) => (
                     <PropertyCard
