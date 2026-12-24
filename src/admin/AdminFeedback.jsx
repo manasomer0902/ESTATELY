@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Star,
@@ -10,15 +10,81 @@ import {
   XCircle,
   Inbox,
   SlidersHorizontal,
+  Trash2,
+  Check,
+  RefreshCw,
 } from "lucide-react";
+
+import {
+  getAllFeedback,
+  updateFeedbackStatus,
+  deleteFeedback,
+} from "../services/feedbackService";
 
 import "./AdminFeedback.css";
 
 function AdminFeedback() {
-  // Real feedback records will load from Supabase in Phase 16.
-  const [feedback] = useState([]);
+  const [feedback, setFeedback] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [actionId, setActionId] = useState(null);
+
+  const loadFeedback = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const data = await getAllFeedback();
+      setFeedback(data);
+    } catch (err) {
+      console.error("Feedback loading failed:", err);
+      setError("Unable to load customer feedback. Please refresh and try again.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadFeedback();
+  }, [loadFeedback]);
+
+  const handleStatusChange = async (id, status) => {
+    setActionId(id);
+    setError("");
+
+    try {
+      await updateFeedbackStatus(id, status);
+      await loadFeedback();
+    } catch (err) {
+      console.error("Feedback status update failed:", err);
+      setError("Unable to update feedback status. Please try again.");
+    } finally {
+      setActionId(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to permanently delete this feedback?"
+    );
+
+    if (!confirmed) return;
+
+    setActionId(id);
+    setError("");
+
+    try {
+      await deleteFeedback(id);
+      await loadFeedback();
+    } catch (err) {
+      console.error("Feedback deletion failed:", err);
+      setError("Unable to delete feedback. Please try again.");
+    } finally {
+      setActionId(null);
+    }
+  };
 
   const filteredFeedback = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -66,6 +132,16 @@ function AdminFeedback() {
     { label: "Approved", value: "approved" },
     { label: "Rejected", value: "rejected" },
   ];
+
+  const formatDate = (date) => {
+    if (!date) return "—";
+
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
 
   return (
     <div className="admin-feedback">
@@ -118,9 +194,15 @@ function AdminFeedback() {
             </p>
           </div>
 
-          <span className="admin-feedback-total">
-            {String(filteredFeedback.length).padStart(2, "0")} RECORDS
-          </span>
+          <button
+            type="button"
+            className="admin-feedback-refresh"
+            onClick={loadFeedback}
+            disabled={loading}
+          >
+            <RefreshCw size={15} />
+            Refresh
+          </button>
         </div>
 
         <div className="admin-feedback-toolbar">
@@ -155,9 +237,7 @@ function AdminFeedback() {
             <button
               type="button"
               key={filter.value}
-              className={
-                statusFilter === filter.value ? "active" : ""
-              }
+              className={statusFilter === filter.value ? "active" : ""}
               onClick={() => setStatusFilter(filter.value)}
             >
               {filter.label}
@@ -165,7 +245,18 @@ function AdminFeedback() {
           ))}
         </div>
 
-        {filteredFeedback.length > 0 ? (
+        {error && (
+          <p className="admin-feedback-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <div className="admin-feedback-empty">
+            <span className="admin-eyebrow">PLEASE WAIT</span>
+            <h3>Loading customer feedback...</h3>
+          </div>
+        ) : filteredFeedback.length > 0 ? (
           <div className="admin-feedback-list">
             {filteredFeedback.map((item) => (
               <article className="admin-feedback-card" key={item.id}>
@@ -175,6 +266,9 @@ function AdminFeedback() {
                     {item.location?.trim() && (
                       <span>{item.location}</span>
                     )}
+                    <small className="admin-feedback-date">
+                      Submitted {formatDate(item.created_at)}
+                    </small>
                   </div>
 
                   <span className={`admin-feedback-status is-${item.status}`}>
@@ -182,7 +276,10 @@ function AdminFeedback() {
                   </span>
                 </div>
 
-                <div className="admin-feedback-rating">
+                <div
+                  className="admin-feedback-rating"
+                  aria-label={`${item.rating} out of 5 stars`}
+                >
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star
                       key={star}
@@ -193,6 +290,42 @@ function AdminFeedback() {
                 </div>
 
                 <p>{item.review}</p>
+
+                <div className="admin-feedback-actions">
+                  {item.status !== "approved" && (
+                    <button
+                      type="button"
+                      className="admin-feedback-action approve"
+                      disabled={actionId === item.id}
+                      onClick={() => handleStatusChange(item.id, "approved")}
+                    >
+                      <Check size={14} />
+                      Approve
+                    </button>
+                  )}
+
+                  {item.status !== "rejected" && (
+                    <button
+                      type="button"
+                      className="admin-feedback-action reject"
+                      disabled={actionId === item.id}
+                      onClick={() => handleStatusChange(item.id, "rejected")}
+                    >
+                      <XCircle size={14} />
+                      Reject
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    className="admin-feedback-action delete"
+                    disabled={actionId === item.id}
+                    onClick={() => handleDelete(item.id)}
+                  >
+                    <Trash2 size={14} />
+                    Delete
+                  </button>
+                </div>
               </article>
             ))}
           </div>
@@ -201,7 +334,6 @@ function AdminFeedback() {
             className="admin-feedback-empty"
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4 }}
           >
             <div className="admin-feedback-empty-icon">
               <Inbox size={29} strokeWidth={1.3} />
@@ -212,13 +344,13 @@ function AdminFeedback() {
             <h3>
               {search || statusFilter !== "all"
                 ? "No matching feedback"
-                : "Your feedback inbox is ready."}
+                : "No customer feedback yet."}
             </h3>
 
             <p>
               {search || statusFilter !== "all"
                 ? "Try changing your search or selected status."
-                : "Customer feedback will appear here after the database is connected and submissions are enabled."}
+                : "New customer feedback submissions will appear here."}
             </p>
 
             {(search || statusFilter !== "all") && (
@@ -238,7 +370,7 @@ function AdminFeedback() {
 
         <div className="admin-feedback-footer">
           <span>ESTATELY FEEDBACK MODERATION</span>
-          <span>DATABASE CONNECTION PENDING</span>
+          <span>LIVE DATABASE</span>
         </div>
       </section>
     </div>
