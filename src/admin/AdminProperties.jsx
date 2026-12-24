@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
@@ -14,17 +14,47 @@ import {
   Trash2,
 } from "lucide-react";
 
-import initialProperties from "../data/properties";
 import formatPrice from "../utils/formatPrice";
 import PropertyForm from "./PropertyForm";
+import {
+  getProperties,
+  savePropertyWithImages,
+  deleteProperty,
+} from "../services/propertyService";
+import {
+  deletePropertyImages,
+  getStoragePathFromUrl,
+} from "../services/propertyImageService";
 import "./AdminProperties.css";
 
 function AdminProperties() {
-  const [propertyList, setPropertyList] = useState(initialProperties);
+  const [propertyList, setPropertyList] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [editingProperty, setEditingProperty] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  // Load properties from Supabase.
+  const loadProperties = async () => {
+    try {
+      setError("");
+      const properties = await getProperties();
+      setPropertyList(properties);
+    } catch (err) {
+      console.error("Failed to load properties:", err);
+      setError(err.message || "Unable to load properties.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadProperties();
+  }, []);
 
   const filteredProperties = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -60,68 +90,106 @@ function AdminProperties() {
 
   const openAddForm = () => {
     setEditingProperty(null);
+    setError("");
     setShowForm(true);
   };
 
   const openEditForm = (property) => {
     setEditingProperty(property);
+    setError("");
     setShowForm(true);
   };
 
   const closeForm = () => {
+    if (saving) return;
+
     setShowForm(false);
     setEditingProperty(null);
+    setError("");
   };
 
-  const handleSaveProperty = (propertyData) => {
-    if (editingProperty) {
-      setPropertyList((current) =>
-        current.map((property) =>
-          property.id === editingProperty.id
-            ? {
-                ...property,
-                ...propertyData,
-                id: property.id,
-              }
-            : property
-        )
+  // Save a new property or update an existing one.
+  const handleSaveProperty = async (propertyData) => {
+    if (saving) return;
+
+    try {
+      setSaving(true);
+      setError("");
+
+      await savePropertyWithImages(
+        propertyData,
+        editingProperty
       );
-    } else {
-      setPropertyList((current) => {
-        const nextId =
-          Math.max(
-            0,
-            ...current.map((property) => Number(property.id) || 0)
-          ) + 1;
 
-        return [
-          {
-            ...propertyData,
-            id: nextId,
-          },
-          ...current,
-        ];
-      });
+      await loadProperties();
+
+      setShowForm(false);
+      setEditingProperty(null);
+    } catch (err) {
+      console.error("Failed to save property:", err);
+      setError(
+        err.message || "Something went wrong while saving the property."
+      );
+    } finally {
+      setSaving(false);
     }
-
-    closeForm();
   };
 
-  const handleDeleteProperty = (property) => {
+  // Delete a property and its stored images.
+  const handleDeleteProperty = async (property) => {
     const confirmed = window.confirm(
-      `Are you sure you want to delete "${property.title}"? This will remove it from the current admin inventory.`
+      `Are you sure you want to permanently delete "${property.title}"?`
     );
 
     if (!confirmed) return;
 
-    setPropertyList((current) =>
-      current.filter((item) => item.id !== property.id)
-    );
+    try {
+      setError("");
 
-    if (editingProperty?.id === property.id) {
-      closeForm();
+      // Delete the database record first.
+      await deleteProperty(property.id);
+
+      // Then clean up images belonging to this property.
+      const imageUrls = [
+        ...(property.image ? [property.image] : []),
+        ...(property.gallery || []),
+      ];
+
+      const imagePaths = imageUrls
+        .map(getStoragePathFromUrl)
+        .filter(Boolean);
+
+      if (imagePaths.length) {
+        try {
+          await deletePropertyImages(imagePaths);
+        } catch (cleanupError) {
+          console.error("Property image cleanup failed:", cleanupError);
+        }
+      }
+
+      setPropertyList((current) =>
+        current.filter((item) => item.id !== property.id)
+      );
+
+      if (editingProperty?.id === property.id) {
+        closeForm();
+      }
+    } catch (err) {
+      console.error("Failed to delete property:", err);
+      setError(err.message || "Unable to delete this property.");
     }
   };
+
+  if (loading) {
+    return (
+      <div className="admin-properties">
+        <div className="admin-properties-empty">
+          <h3>Loading property inventory...</h3>
+          <p>Connecting to your property database.</p>
+        </div>
+      </div>
+    );
+  }
 
   if (showForm) {
     return (
@@ -133,11 +201,23 @@ function AdminProperties() {
           exit={{ opacity: 0, y: -8 }}
           transition={{ duration: 0.25 }}
         >
+          {error && (
+            <div role="alert" style={{ marginBottom: "18px", color: "#e6a1a1" }}>
+              {error}
+            </div>
+          )}
+
           <PropertyForm
             initialData={editingProperty}
             onSubmit={handleSaveProperty}
             onCancel={closeForm}
           />
+
+          {saving && (
+            <p style={{ textAlign: "center", marginTop: "16px" }}>
+              Saving property and uploading images...
+            </p>
+          )}
         </motion.div>
       </AnimatePresence>
     );
@@ -166,6 +246,12 @@ function AdminProperties() {
           Add Property
         </button>
       </div>
+
+      {error && (
+        <div role="alert" style={{ color: "#e6a1a1", marginBottom: "18px" }}>
+          {error}
+        </div>
+      )}
 
       <div className="admin-property-stats">
         <article>
@@ -374,7 +460,7 @@ function AdminProperties() {
 
         <div className="admin-property-list-footer">
           <span>ESTATELY PROPERTY INVENTORY</span>
-          <span>SESSION-ONLY DATA · BACKEND NOT CONNECTED</span>
+          <span>SUPABASE DATABASE · LIVE DATA</span>
         </div>
       </section>
     </motion.div>
