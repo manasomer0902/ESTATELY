@@ -1,7 +1,6 @@
 
 import { supabase } from "../lib/supabaseClient";
 
-// Create a new customer enquiry.
 export const createEnquiry = async (enquiry) => {
   const { error } = await supabase.from("enquiries").insert({
     name: enquiry.name.trim(),
@@ -26,7 +25,6 @@ export const createEnquiry = async (enquiry) => {
   return true;
 };
 
-// Fetch enquiries for the admin dashboard.
 export const getEnquiries = async () => {
   const { data, error } = await supabase
     .from("enquiries")
@@ -38,8 +36,6 @@ export const getEnquiries = async () => {
   return data || [];
 };
 
-// Update enquiry status.
-// The current enquiries table does not contain updated_at.
 export const updateEnquiryStatus = async (id, status) => {
   const { data, error } = await supabase
     .from("enquiries")
@@ -53,7 +49,6 @@ export const updateEnquiryStatus = async (id, status) => {
   return data;
 };
 
-// Delete an enquiry.
 export const deleteEnquiry = async (id) => {
   const { error } = await supabase
     .from("enquiries")
@@ -61,4 +56,28 @@ export const deleteEnquiry = async (id) => {
     .eq("id", id);
 
   if (error) throw error;
+};
+
+// Listen for new enquiries and changes made by admins.
+export const subscribeToEnquiries = (onChange) => {
+  const channel = supabase
+    .channel("admin-enquiries-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "enquiries",
+      },
+      (payload) => onChange(payload)
+    )
+    .subscribe((status) => {
+      if (status === "CHANNEL_ERROR") {
+        console.error("Enquiries realtime subscription failed.");
+      }
+    });
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 };
