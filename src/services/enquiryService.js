@@ -1,23 +1,32 @@
+
 import { supabase } from "../lib/supabaseClient";
 
+// Create a new customer enquiry.
 export const createEnquiry = async (enquiry) => {
   const { error } = await supabase.from("enquiries").insert({
     name: enquiry.name.trim(),
     email: enquiry.email?.trim() || null,
     phone: enquiry.phone.trim(),
     enquiry_type: enquiry.enquiryType || "General Enquiry",
-    property_slug: enquiry.propertySlug || null,
-    property_title: enquiry.propertyTitle || null,
-    property_type: enquiry.propertyType || null,
-    message: enquiry.message?.trim() || "",
+    property:
+      enquiry.property?.trim() ||
+      enquiry.propertyTitle?.trim() ||
+      enquiry.propertySlug?.trim() ||
+      null,
+    property_type: enquiry.propertyType?.trim() || null,
+    message: enquiry.message?.trim() || null,
     status: "new",
   });
 
-  if (error) throw error;
+  if (error) {
+    console.error("Supabase enquiry insert error:", error);
+    throw error;
+  }
 
   return true;
 };
 
+// Fetch enquiries for the admin dashboard.
 export const getEnquiries = async () => {
   const { data, error } = await supabase
     .from("enquiries")
@@ -25,24 +34,26 @@ export const getEnquiries = async () => {
     .order("created_at", { ascending: false });
 
   if (error) throw error;
+
   return data || [];
 };
 
+// Update enquiry status.
+// The current enquiries table does not contain updated_at.
 export const updateEnquiryStatus = async (id, status) => {
   const { data, error } = await supabase
     .from("enquiries")
-    .update({
-      status,
-      updated_at: new Date().toISOString(),
-    })
+    .update({ status })
     .eq("id", id)
     .select()
     .single();
 
   if (error) throw error;
+
   return data;
 };
 
+// Delete an enquiry.
 export const deleteEnquiry = async (id) => {
   const { error } = await supabase
     .from("enquiries")
