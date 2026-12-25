@@ -137,7 +137,7 @@ function MainLayout() {
   );
 }
 
-function propertyTitleFallback(slug) {
+function propertyTitleFallback() {
   return "Property Details | ESTATELY";
 }
 

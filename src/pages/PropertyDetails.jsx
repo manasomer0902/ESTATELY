@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import {
@@ -87,14 +87,11 @@ function PropertyDetails() {
 
     const loadProperty = async (initialLoad = false) => {
       try {
-        if (initialLoad && isMounted) {
-          setLoading(true);
-          setLoadError("");
-        }
-
         const data = await getPublishedPropertyBySlug(slug);
 
         if (isMounted) {
+          setSelectedImage(0);
+          setIsViewerOpen(false);
           setProperty(data);
           setLoadError("");
         }
@@ -135,26 +132,21 @@ function PropertyDetails() {
 
   const locationDetails = property?.locationDetails || {};
 
-  const previousImage = () => {
+  const previousImage = useCallback(() => {
     if (!galleryImages.length) return;
 
     setSelectedImage((current) =>
       current === 0 ? galleryImages.length - 1 : current - 1
     );
-  };
+  }, [galleryImages.length]);
 
-  const nextImage = () => {
+  const nextImage = useCallback(() => {
     if (!galleryImages.length) return;
 
     setSelectedImage((current) =>
       current === galleryImages.length - 1 ? 0 : current + 1
     );
-  };
-
-  useEffect(() => {
-    setSelectedImage(0);
-    setIsViewerOpen(false);
-  }, [slug]);
+  }, [galleryImages.length]);
 
   useEffect(() => {
     if (!isViewerOpen) return;
@@ -180,7 +172,7 @@ function PropertyDetails() {
       document.body.style.overflow = "";
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isViewerOpen, galleryImages.length]);
+  }, [isViewerOpen, nextImage, previousImage]);
 
   // Loading state.
   if (loading) {

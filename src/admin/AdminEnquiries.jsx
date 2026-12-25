@@ -15,7 +15,6 @@ import {
   RefreshCw,
   X,
   CalendarDays,
-  UserRound,
   Trash2,
 } from "lucide-react";
 
@@ -38,14 +37,15 @@ function AdminEnquiries() {
   const [actionId, setActionId] = useState(null);
 
   const loadEnquiries = useCallback(async () => {
-    setError("");
-
     try {
       const data = await getEnquiries();
       setEnquiries(data);
+      setError("");
     } catch (err) {
       console.error("Enquiries loading failed:", err);
-      setError("Unable to load enquiries. Please check your connection and try again.");
+      setError(
+        "Unable to load enquiries. Please check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }

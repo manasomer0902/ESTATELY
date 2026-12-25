@@ -64,15 +64,7 @@ function AdminDashboard() {
   const [error, setError] = useState("");
   const [lastUpdated, setLastUpdated] = useState(null);
 
-  const loadDashboard = useCallback(async (manual = false) => {
-    if (manual) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-
-    setError("");
-
+  const loadDashboard = useCallback(async () => {
     try {
       const [propertyData, enquiryData, feedbackData] =
         await Promise.all([
@@ -84,6 +76,7 @@ function AdminDashboard() {
       setProperties(propertyData);
       setEnquiries(enquiryData);
       setFeedback(feedbackData);
+      setError("");
       setLastUpdated(new Date());
     } catch (loadError) {
       console.error("Admin dashboard loading failed:", loadError);
@@ -92,9 +85,14 @@ function AdminDashboard() {
       );
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    await loadDashboard();
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     loadDashboard();
@@ -108,7 +106,7 @@ function AdminDashboard() {
           schema: "public",
           table: "properties",
         },
-        () => loadDashboard()
+        loadDashboard
       )
       .on(
         "postgres_changes",
@@ -117,7 +115,7 @@ function AdminDashboard() {
           schema: "public",
           table: "enquiries",
         },
-        () => loadDashboard()
+        loadDashboard
       )
       .on(
         "postgres_changes",
@@ -126,7 +124,7 @@ function AdminDashboard() {
           schema: "public",
           table: "feedback",
         },
-        () => loadDashboard()
+        loadDashboard
       )
       .subscribe((status) => {
         if (status === "CHANNEL_ERROR") {
@@ -135,7 +133,7 @@ function AdminDashboard() {
       });
 
     return () => {
-      supabase.removeChannel(channel);
+      void supabase.removeChannel(channel);
     };
   }, [loadDashboard]);
 
@@ -253,7 +251,7 @@ function AdminDashboard() {
           <button
             type="button"
             className="admin-dashboard-refresh"
-            onClick={() => loadDashboard(true)}
+            onClick={handleRefresh}
             disabled={loading || refreshing}
           >
             <RefreshCw

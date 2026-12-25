@@ -35,18 +35,18 @@ function AdminFeedback() {
   const [actionId, setActionId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const loadFeedback = useCallback(async (showLoading = true) => {
-    if (showLoading) setLoading(true);
-    setError("");
-
+  const loadFeedback = useCallback(async () => {
     try {
       const data = await getAllFeedback();
       setFeedback(data);
+      setError("");
     } catch (err) {
       console.error("Feedback loading failed:", err);
-      setError("Unable to load customer feedback. Please refresh and try again.");
+      setError(
+        "Unable to load customer feedback. Please refresh and try again."
+      );
     } finally {
-      if (showLoading) setLoading(false);
+      setLoading(false);
     }
   }, []);
 
