@@ -21,7 +21,11 @@ import {
   Map,
 } from "lucide-react";
 
-import { getPublishedPropertyBySlug } from "../services/propertyService";
+import {
+  getPublishedPropertyBySlug,
+  subscribeToProperties,
+} from "../services/propertyService";
+
 
 import {
   getResponsiveImageUrl,
@@ -81,16 +85,18 @@ function PropertyDetails() {
   useEffect(() => {
     let isMounted = true;
 
-    const loadProperty = async () => {
+    const loadProperty = async (initialLoad = false) => {
       try {
-        setLoading(true);
-        setLoadError("");
-        setProperty(null);
+        if (initialLoad && isMounted) {
+          setLoading(true);
+          setLoadError("");
+        }
 
         const data = await getPublishedPropertyBySlug(slug);
 
         if (isMounted) {
           setProperty(data);
+          setLoadError("");
         }
       } catch (error) {
         console.error("Property details loading failed:", error);
@@ -101,16 +107,21 @@ function PropertyDetails() {
           );
         }
       } finally {
-        if (isMounted) {
+        if (initialLoad && isMounted) {
           setLoading(false);
         }
       }
     };
 
-    loadProperty();
+    loadProperty(true);
+
+    const unsubscribe = subscribeToProperties(() => {
+      loadProperty(false);
+    });
 
     return () => {
       isMounted = false;
+      unsubscribe();
     };
   }, [slug]);
 

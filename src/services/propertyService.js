@@ -8,6 +8,32 @@ import {
   getStoragePathFromUrl,
 } from "./propertyImageService";
 
+
+let propertyChannelSequence = 0;
+
+// Subscribe to property changes across the website.
+export const subscribeToProperties = (onChange) => {
+  propertyChannelSequence += 1;
+
+  const channel = supabase
+    .channel(`properties-live-${propertyChannelSequence}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "properties",
+      },
+      onChange
+    )
+    .subscribe();
+
+  return () => {
+    void supabase.removeChannel(channel);
+  };
+};
+
+
 // Convert Supabase database fields into the existing React property format.
 export const mapPropertyFromDatabase = (property) => ({
   ...property,

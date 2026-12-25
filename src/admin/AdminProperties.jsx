@@ -20,6 +20,7 @@ import {
   getProperties,
   savePropertyWithImages,
   deleteProperty,
+  subscribeToProperties,
 } from "../services/propertyService";
 import {
   deletePropertyImages,
@@ -53,7 +54,39 @@ function AdminProperties() {
   };
 
   useEffect(() => {
-    loadProperties();
+    let isMounted = true;
+
+    const refreshProperties = async () => {
+      try {
+        const properties = await getProperties();
+
+        if (isMounted) {
+          setPropertyList(properties);
+          setError("");
+        }
+      } catch (err) {
+        console.error("Failed to refresh properties:", err);
+
+        if (isMounted) {
+          setError(err.message || "Unable to refresh properties.");
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    refreshProperties();
+
+    const unsubscribe = subscribeToProperties(() => {
+      refreshProperties();
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   const filteredProperties = useMemo(() => {
@@ -122,7 +155,7 @@ function AdminProperties() {
       );
 
       await loadProperties();
-      
+
       window.dispatchEvent(new Event("estately:form-clean"));
 
       setShowForm(false);

@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
-import { getFeaturedPublishedProperties } from "../../services/propertyService";
+import {
+  getFeaturedPublishedProperties,
+  subscribeToProperties,
+} from "../../services/propertyService";
+
 import PropertyCard from "../property/PropertyCard";
 
 import "./FeaturedProperties.css";
@@ -18,13 +22,11 @@ function FeaturedProperties() {
 
     const loadFeaturedProperties = async () => {
       try {
-        setLoading(true);
-        setError("");
-
         const data = await getFeaturedPublishedProperties();
 
         if (isMounted) {
           setFeaturedProperties(data);
+          setError("");
         }
       } catch (err) {
         console.error("Featured properties loading failed:", err);
@@ -41,11 +43,15 @@ function FeaturedProperties() {
 
     loadFeaturedProperties();
 
+    const unsubscribe = subscribeToProperties(() => {
+      loadFeaturedProperties();
+    });
+
     return () => {
       isMounted = false;
+      unsubscribe();
     };
   }, []);
-
   return (
     <section
       className="featured-properties section"

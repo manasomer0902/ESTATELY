@@ -8,7 +8,11 @@ import {
   ArrowUpDown,
 } from "lucide-react";
 
-import { getPublishedProperties } from "../services/propertyService";
+import {
+  getPublishedProperties,
+  subscribeToProperties,
+} from "../services/propertyService";
+
 import PropertyCard from "../components/property/PropertyCard";
 import "./Properties.css";
 
@@ -104,13 +108,11 @@ function Properties() {
 
     const loadPublishedProperties = async () => {
       try {
-        setLoading(true);
-        setLoadError("");
-
         const data = await getPublishedProperties();
 
         if (isMounted) {
           setProperties(data);
+          setLoadError("");
         }
       } catch (error) {
         console.error("Public property loading failed:", error);
@@ -129,11 +131,15 @@ function Properties() {
 
     loadPublishedProperties();
 
+    const unsubscribe = subscribeToProperties(() => {
+      loadPublishedProperties();
+    });
+
     return () => {
       isMounted = false;
+      unsubscribe();
     };
   }, []);
-
   // Read filters directly from the URL.
   const search = searchParams.get("location") || "";
 
