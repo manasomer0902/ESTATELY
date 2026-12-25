@@ -95,7 +95,9 @@ function AdminDashboard() {
   };
 
   useEffect(() => {
-    loadDashboard();
+    queueMicrotask(() => {
+      void loadDashboard();
+    });
 
     const channel = supabase
       .channel("admin-dashboard-live")
@@ -269,7 +271,7 @@ function AdminDashboard() {
           <span>{error}</span>
           <button
             type="button"
-            onClick={() => loadDashboard(true)}
+            onClick={handleRefresh}
           >
             Try again
           </button>

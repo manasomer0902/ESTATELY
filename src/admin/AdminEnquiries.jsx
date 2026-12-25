@@ -52,7 +52,9 @@ function AdminEnquiries() {
   }, []);
 
   useEffect(() => {
-    loadEnquiries();
+    queueMicrotask(() => {
+      void loadEnquiries();
+    });
 
     const unsubscribe = subscribeToEnquiries(() => {
       loadEnquiries();

@@ -51,10 +51,12 @@ function AdminFeedback() {
   }, []);
 
   useEffect(() => {
-    loadFeedback();
+    queueMicrotask(() => {
+      void loadFeedback();
+    });
 
     const unsubscribe = subscribeToFeedback(() => {
-      loadFeedback(false);
+      loadFeedback();
     });
 
     return unsubscribe;
