@@ -7,6 +7,9 @@ import {
   Phone,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
+
+import { useSiteSettings } from "../../hooks/useSiteSettings";
+
 import "./Footer.css";
 
 const quickLinks = [
@@ -26,17 +29,35 @@ const propertyLinks = [
 
 function InstagramIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.8">
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+    >
       <rect x="3" y="3" width="18" height="18" rx="5" />
       <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      <circle
+        cx="17.5"
+        cy="6.5"
+        r="1"
+        fill="currentColor"
+        stroke="none"
+      />
     </svg>
   );
 }
 
 function FacebookIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="currentColor"
+    >
       <path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8h3.4Z" />
     </svg>
   );
@@ -44,63 +65,74 @@ function FacebookIcon() {
 
 function LinkedinIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="currentColor"
+    >
       <path d="M5.2 3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4ZM3.4 9h3.6v12H3.4V9Zm5.8 0h3.5v1.6h.1A3.8 3.8 0 0 1 16.2 8c3.7 0 4.4 2.4 4.4 5.5V21H17v-6.7c0-1.6 0-3.6-2.2-3.6s-2.5 1.7-2.5 3.5V21H9.2V9Z" />
     </svg>
   );
 }
 
 function Footer() {
+  const settings = useSiteSettings();
+
+  const socialLinks = [
+    {
+      label: "Instagram",
+      url: settings.social.instagram,
+      icon: InstagramIcon,
+    },
+    {
+      label: "Facebook",
+      url: settings.social.facebook,
+      icon: FacebookIcon,
+    },
+    {
+      label: "LinkedIn",
+      url: settings.social.linkedin,
+      icon: LinkedinIcon,
+    },
+  ].filter(({ url }) => url?.trim());
+
   return (
     <footer className="footer">
       <div className="container">
         <div className="footer-main">
           <div className="footer-brand-column">
             <NavLink to="/" className="footer-logo">
-              ESTATELY<span>.</span>
+              {settings.general.siteName}
+              <span>.</span>
             </NavLink>
 
             <p className="footer-tagline">
-              REAL ESTATE, REDEFINED.
+              {settings.general.tagline}
             </p>
 
             <p className="footer-description">
-              Discover spaces that reflect your lifestyle,
-              aspirations and the way you want to live.
+              {settings.general.description}
             </p>
 
             <div className="footer-socials">
-              <a
-                href="https://www.instagram.com/manasomer09/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-              >
-                <InstagramIcon />
-              </a>
-
-              <a
-                href="https://www.facebook.com/manasomer09/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-              >
-                <FacebookIcon />
-              </a>
-
-              <a
-                href="https://www.linkedin.com/in/manas-omer-6066b5287/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-              >
-                <LinkedinIcon />
-              </a>
+              {socialLinks.map(({ label, url, icon: Icon }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                >
+                  <Icon />
+                </a>
+              ))}
             </div>
           </div>
 
           <div className="footer-links-column">
             <h3>EXPLORE</h3>
+
             {quickLinks.map((link) => (
               <NavLink key={link.label} to={link.href}>
                 {link.label}
@@ -110,6 +142,7 @@ function Footer() {
 
           <div className="footer-links-column">
             <h3>PROPERTY TYPES</h3>
+
             {propertyLinks.map((link) => (
               <NavLink key={link.label} to={link.href}>
                 {link.label}
@@ -122,18 +155,26 @@ function Footer() {
 
             <p>
               <MapPin size={17} />
-              <span>Serving Delhi NCR</span>
+              <span>Serving {settings.general.serviceRegion}</span>
             </p>
 
-            <NavLink to="/contact">
-              <Mail size={17} />
-              <span>Contact our team</span>
-            </NavLink>
+            {settings.contact.email && (
+              <a
+                href={`mailto:${settings.contact.email}`}
+              >
+                <Mail size={17} />
+                <span>{settings.contact.email}</span>
+              </a>
+            )}
 
-            <NavLink to="/contact">
-              <Phone size={17} />
-              <span>Request a callback</span>
-            </NavLink>
+            {settings.contact.phone && (
+              <a
+                href={`tel:${settings.contact.phone.replace(/[^\d+]/g, "")}`}
+              >
+                <Phone size={17} />
+                <span>{settings.contact.phone}</span>
+              </a>
+            )}
 
             <NavLink to="/contact" className="footer-contact-link">
               CONTACT ESTATELY
@@ -156,7 +197,7 @@ function Footer() {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} ESTATELY. ALL RIGHTS RESERVED.
+            © {new Date().getFullYear()} {settings.general.siteName}. ALL RIGHTS RESERVED.
           </span>
 
           <NavLink to="/" className="footer-back-top">

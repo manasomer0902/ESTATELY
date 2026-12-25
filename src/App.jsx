@@ -21,6 +21,7 @@ const AdminDashboard = lazy(() => import("./admin/AdminDashboard"));
 const AdminProperties = lazy(() => import("./admin/AdminProperties"));
 const AdminEnquiries = lazy(() => import("./admin/AdminEnquiries"));
 const AdminFeedback = lazy(() => import("./admin/AdminFeedback"));
+const AdminSettings = lazy(() => import("./admin/AdminSettings"));
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
               <Route path="properties" element={<AdminProperties />} />
               <Route path="enquiries" element={<AdminEnquiries />} />
               <Route path="feedback" element={<AdminFeedback />} />
+              <Route path="settings" element={<AdminSettings />} />
             </Route>
           </Route>
         </Routes>

@@ -175,26 +175,18 @@ function AdminLayout() {
         <div className="admin-sidebar-label">WORKSPACE</div>
 
         <nav className="admin-navigation">
-          {navigation.map(({ label, icon: Icon, path, disabled }) => (
+          {navigation.map(({ label, icon: Icon, path }) => (
             <div key={label}>
-              {disabled ? (
-                <div className="admin-nav-item admin-nav-disabled">
-                  <Icon size={18} strokeWidth={1.7} />
-                  <span>{label}</span>
-                  <small>SOON</small>
-                </div>
-              ) : (
-                <NavLink
-                  to={path}
-                  end={path === "/admin"}
-                  className={({ isActive }) =>
-                    `admin-nav-item ${isActive ? "active" : ""}`
-                  }
-                >
-                  <Icon size={18} strokeWidth={1.7} />
-                  <span>{label}</span>
-                </NavLink>
-              )}
+              <NavLink
+                to={path}
+                end={path === "/admin"}
+                className={({ isActive }) =>
+                  `admin-nav-item ${isActive ? "active" : ""}`
+                }
+              >
+                <Icon size={18} strokeWidth={1.7} />
+                <span>{label}</span>
+              </NavLink>
             </div>
           ))}
         </nav>
@@ -202,11 +194,15 @@ function AdminLayout() {
         <div className="admin-sidebar-bottom">
           <div className="admin-sidebar-label">PREFERENCES</div>
 
-          <div className="admin-nav-item admin-nav-disabled">
+          <NavLink
+            to="/admin/settings"
+            className={({ isActive }) =>
+              `admin-nav-item ${isActive ? "active" : ""}`
+            }
+          >
             <Settings size={18} strokeWidth={1.7} />
             <span>Settings</span>
-            <small>SOON</small>
-          </div>
+          </NavLink>
 
           <NavLink to="/" className="admin-back-link">
             <ArrowUpRight size={16} />
