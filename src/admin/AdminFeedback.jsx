@@ -21,6 +21,7 @@ import {
   getAllFeedback,
   updateFeedbackStatus,
   deleteFeedback,
+  subscribeToFeedback,
 } from "../services/feedbackService";
 
 import "./AdminFeedback.css";
@@ -34,8 +35,8 @@ function AdminFeedback() {
   const [actionId, setActionId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const loadFeedback = useCallback(async () => {
-    setLoading(true);
+  const loadFeedback = useCallback(async (showLoading = true) => {
+    if (showLoading) setLoading(true);
     setError("");
 
     try {
@@ -45,12 +46,18 @@ function AdminFeedback() {
       console.error("Feedback loading failed:", err);
       setError("Unable to load customer feedback. Please refresh and try again.");
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     loadFeedback();
+
+    const unsubscribe = subscribeToFeedback(() => {
+      loadFeedback(false);
+    });
+
+    return unsubscribe;
   }, [loadFeedback]);
 
   const handleStatusChange = async (id, status) => {

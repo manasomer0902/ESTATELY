@@ -11,28 +11,57 @@ import Testimonials from "../components/home/Testimonials";
 import FeedbackForm from "../components/home/FeedbackForm";
 import PropertyEnquiryCTA from "../components/home/PropertyEnquiryCTA";
 
-import { getApprovedFeedback } from "../services/feedbackService";
+import {
+  getApprovedFeedback,
+  subscribeToFeedback,
+} from "../services/feedbackService";
 
 function Home() {
   const [testimonials, setTestimonials] = useState([]);
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
 
   const loadTestimonials = useCallback(async () => {
-    setTestimonialsLoading(true);
-
     try {
       const data = await getApprovedFeedback();
       setTestimonials(data);
     } catch (error) {
       console.error("Homepage testimonials loading failed:", error);
-      setTestimonials([]);
     } finally {
       setTestimonialsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadTestimonials();
+    let active = true;
+
+    const loadInitialTestimonials = async () => {
+      try {
+        const data = await getApprovedFeedback();
+
+        if (active) {
+          setTestimonials(data);
+        }
+      } catch (error) {
+        console.error("Homepage testimonials loading failed:", error);
+      } finally {
+        if (active) {
+          setTestimonialsLoading(false);
+        }
+      }
+    };
+
+    loadInitialTestimonials();
+
+    const unsubscribe = subscribeToFeedback(() => {
+      if (active) {
+        loadTestimonials();
+      }
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [loadTestimonials]);
 
   return (

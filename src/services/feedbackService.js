@@ -1,3 +1,4 @@
+
 import { supabase } from "../lib/supabaseClient";
 
 export const createFeedback = async (feedback) => {
@@ -57,4 +58,29 @@ export const deleteFeedback = async (id) => {
     .eq("id", id);
 
   if (error) throw error;
+};
+
+// Listen for feedback changes.
+// Each subscriber reloads data according to its own RLS permissions.
+export const subscribeToFeedback = (onChange) => {
+  const channel = supabase
+    .channel(`feedback-live-${Math.random().toString(36).slice(2)}`)
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "feedback",
+      },
+      (payload) => onChange(payload)
+    )
+    .subscribe((status) => {
+      if (status === "CHANNEL_ERROR") {
+        console.error("Feedback realtime subscription failed.");
+      }
+    });
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 };
