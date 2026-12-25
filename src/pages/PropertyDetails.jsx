@@ -518,18 +518,6 @@ function PropertyDetails() {
                 </div>
               )}
 
-              {!mapIsVerified && (
-                <div className="property-map-unavailable">
-                  <Map size={20} />
-                  <div>
-                    <strong>Map location coming soon</strong>
-                    <p>
-                      Verified map information will be added when available.
-                    </p>
-                  </div>
-                </div>
-              )}
-
               {hasNearbyPlaces && (
                 <div className="property-nearby-section">
                   <div className="property-section-heading">
