@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Star,
   Search,
@@ -13,6 +13,8 @@ import {
   Trash2,
   Check,
   RefreshCw,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 
 import {
@@ -30,6 +32,7 @@ function AdminFeedback() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [actionId, setActionId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const loadFeedback = useCallback(async () => {
     setLoading(true);
@@ -65,19 +68,18 @@ function AdminFeedback() {
     }
   };
 
-  const handleDelete = async (id) => {
-    const confirmed = window.confirm(
-      "Are you sure you want to permanently delete this feedback?"
-    );
+  const handleDelete = async () => {
+    if (!deleteTarget) return;
 
-    if (!confirmed) return;
+    const id = deleteTarget.id;
 
     setActionId(id);
     setError("");
 
     try {
       await deleteFeedback(id);
-      await loadFeedback();
+      setFeedback((current) => current.filter((item) => item.id !== id));
+      setDeleteTarget(null);
     } catch (err) {
       console.error("Feedback deletion failed:", err);
       setError("Unable to delete feedback. Please try again.");
@@ -263,9 +265,11 @@ function AdminFeedback() {
                 <div className="admin-feedback-card-top">
                   <div>
                     <h3>{item.name}</h3>
+
                     {item.location?.trim() && (
                       <span>{item.location}</span>
                     )}
+
                     <small className="admin-feedback-date">
                       Submitted {formatDate(item.created_at)}
                     </small>
@@ -300,7 +304,7 @@ function AdminFeedback() {
                       onClick={() => handleStatusChange(item.id, "approved")}
                     >
                       <Check size={14} />
-                      Approve
+                      {actionId === item.id ? "Updating..." : "Approve"}
                     </button>
                   )}
 
@@ -320,7 +324,7 @@ function AdminFeedback() {
                     type="button"
                     className="admin-feedback-action delete"
                     disabled={actionId === item.id}
-                    onClick={() => handleDelete(item.id)}
+                    onClick={() => setDeleteTarget(item)}
                   >
                     <Trash2 size={14} />
                     Delete
@@ -373,6 +377,94 @@ function AdminFeedback() {
           <span>LIVE DATABASE</span>
         </div>
       </section>
+
+      <AnimatePresence>
+        {deleteTarget && (
+          <motion.div
+            className="feedback-delete-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onMouseDown={(event) => {
+              if (event.target === event.currentTarget && !actionId) {
+                setDeleteTarget(null);
+              }
+            }}
+          >
+            <motion.div
+              className="feedback-delete-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="feedback-delete-title"
+              initial={{ opacity: 0, y: 22, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.22 }}
+            >
+              <button
+                type="button"
+                className="feedback-delete-close"
+                aria-label="Close confirmation"
+                disabled={Boolean(actionId)}
+                onClick={() => setDeleteTarget(null)}
+              >
+                <X size={18} />
+              </button>
+
+              <div className="feedback-delete-icon">
+                <AlertTriangle size={25} strokeWidth={1.5} />
+              </div>
+
+              <span className="admin-eyebrow">CONFIRM DELETION</span>
+
+              <h2 id="feedback-delete-title">
+                Delete this feedback?
+              </h2>
+
+              <p>
+                You're about to permanently delete the feedback submitted
+                by <strong>{deleteTarget.name}</strong>. This action cannot
+                be undone.
+              </p>
+
+              <div className="feedback-delete-preview">
+                <div className="feedback-delete-preview-stars">
+                  {Array.from(
+                    { length: Number(deleteTarget.rating) || 0 },
+                    (_, index) => (
+                      <Star key={index} size={13} fill="currentColor" />
+                    )
+                  )}
+                </div>
+                <span>{deleteTarget.review}</span>
+              </div>
+
+              <div className="feedback-delete-buttons">
+                <button
+                  type="button"
+                  className="feedback-delete-cancel"
+                  disabled={Boolean(actionId)}
+                  onClick={() => setDeleteTarget(null)}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="button"
+                  className="feedback-delete-confirm"
+                  disabled={Boolean(actionId)}
+                  onClick={handleDelete}
+                >
+                  <Trash2 size={15} />
+                  {actionId === deleteTarget.id
+                    ? "Deleting..."
+                    : "Delete Feedback"}
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

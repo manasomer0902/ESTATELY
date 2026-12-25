@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Star, Quote } from "lucide-react";
 import "./Testimonials.css";
 
-function Testimonials({ testimonials = [] }) {
+function Testimonials({ testimonials = [], loading = false }) {
   const approvedTestimonials = testimonials.filter(
     (testimonial) => testimonial.status === "approved"
   );
@@ -35,12 +35,16 @@ function Testimonials({ testimonials = [] }) {
           </p>
         </motion.div>
 
-        {approvedTestimonials.length > 0 ? (
+        {loading ? (
+          <div className="testimonials-empty">
+            <p>Loading client experiences...</p>
+          </div>
+        ) : approvedTestimonials.length > 0 ? (
           <div className="testimonials-grid">
             {approvedTestimonials.map((testimonial, index) => (
               <motion.article
                 className="testimonial-card"
-                key={testimonial.id || `${testimonial.name}-${index}`}
+                key={testimonial.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
@@ -63,7 +67,11 @@ function Testimonials({ testimonials = [] }) {
                       key={star}
                       size={14}
                       strokeWidth={1.5}
-                      fill={star <= testimonial.rating ? "currentColor" : "none"}
+                      fill={
+                        star <= testimonial.rating
+                          ? "currentColor"
+                          : "none"
+                      }
                     />
                   ))}
                 </div>
@@ -81,6 +89,7 @@ function Testimonials({ testimonials = [] }) {
 
                   <div>
                     <h3>{testimonial.name}</h3>
+
                     {testimonial.location?.trim() && (
                       <small>{testimonial.location}</small>
                     )}
@@ -98,7 +107,9 @@ function Testimonials({ testimonials = [] }) {
             transition={{ duration: 0.6 }}
           >
             <Quote size={32} strokeWidth={1.2} />
+
             <h3>Your experience could be our first story.</h3>
+
             <p>
               We're looking forward to hearing from our clients.
               Approved feedback will appear here.

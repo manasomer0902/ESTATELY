@@ -740,3 +740,260 @@
     margin-inline: 15px;
   }
 }
+
+
+/* =========================================
+   ESTATELY — FEEDBACK DELETE MODAL
+========================================= */
+
+.admin-feedback-refresh,
+.admin-feedback-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  color: var(--color-champagne);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.admin-feedback-refresh:disabled,
+.admin-feedback-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-feedback-action.approve {
+  color: #a8c6a9;
+  border-color: rgba(83, 139, 88, 0.35);
+}
+
+.admin-feedback-action.reject {
+  color: #d5bd8e;
+}
+
+.admin-feedback-action.delete {
+  color: #d59c96;
+}
+
+.admin-feedback-date {
+  display: block;
+  margin-top: 7px;
+  color: var(--color-stone);
+  font-size: 9px;
+}
+
+.admin-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.admin-feedback-error {
+  margin: 0 25px 15px;
+  padding: 12px;
+  color: #d59c96;
+  background: rgba(170, 82, 73, 0.08);
+  border: 1px solid rgba(170, 82, 73, 0.25);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* Modal overlay */
+
+.feedback-delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(8, 9, 7, 0.78);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+/* Modal surface */
+
+.feedback-delete-modal {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 35px;
+  color: var(--color-sand);
+  background: #22231f;
+  border: 1px solid rgba(182, 154, 112, 0.38);
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.45);
+}
+
+.feedback-delete-close {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--color-stone);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+}
+
+.feedback-delete-close:hover {
+  color: var(--color-white);
+  border-color: var(--color-champagne);
+}
+
+.feedback-delete-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 23px;
+  color: #d59c96;
+  background: rgba(170, 82, 73, 0.1);
+  border: 1px solid rgba(170, 82, 73, 0.25);
+}
+
+.feedback-delete-modal > .admin-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-champagne);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.feedback-delete-modal h2 {
+  margin: 0 0 12px;
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.feedback-delete-modal > p {
+  color: var(--color-stone);
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.feedback-delete-modal > p strong {
+  color: var(--color-sand);
+  font-weight: 500;
+}
+
+/* Feedback preview */
+
+.feedback-delete-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 21px;
+  padding: 15px;
+  background: #1b1c19;
+  border: 1px solid var(--color-border);
+}
+
+.feedback-delete-preview-stars {
+  display: flex;
+  gap: 4px;
+  color: var(--color-champagne);
+}
+
+.feedback-delete-preview > span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-stone);
+  font-size: 10px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* Modal buttons */
+
+.feedback-delete-buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.feedback-delete-buttons button {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 13px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.feedback-delete-buttons button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.feedback-delete-cancel {
+  color: var(--color-sand);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.feedback-delete-cancel:hover {
+  border-color: var(--color-champagne);
+}
+
+.feedback-delete-confirm {
+  color: #fff;
+  background: #8e514b;
+  border: 1px solid #8e514b;
+}
+
+.feedback-delete-confirm:hover {
+  background: #a45e56;
+  border-color: #a45e56;
+}
+
+@media (max-width: 600px) {
+  .admin-feedback-error {
+    margin-inline: 15px;
+  }
+
+  .admin-feedback-actions {
+    gap: 7px;
+  }
+
+  .admin-feedback-action {
+    padding: 9px 10px;
+    font-size: 9px;
+  }
+
+  .feedback-delete-modal {
+    padding: 28px 22px;
+  }
+
+  .feedback-delete-modal h2 {
+    font-size: 24px;
+  }
+
+  .feedback-delete-buttons {
+    flex-direction: column-reverse;
+  }
+
+  .feedback-delete-buttons button {
+    width: 100%;
+    min-height: 46px;
+  }
+}
