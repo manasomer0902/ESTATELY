@@ -2,15 +2,47 @@
 import { supabase } from "../lib/supabaseClient";
 
 export const createFeedback = async (feedback) => {
-  const { error } = await supabase.from("feedback").insert({
+  const feedbackData = {
     name: feedback.name.trim(),
     location: feedback.location?.trim() || null,
     rating: Number(feedback.rating),
     review: feedback.review.trim(),
     status: "pending",
-  });
+  };
 
-  if (error) throw error;
+  // Save feedback first.
+  const { error } = await supabase
+    .from("feedback")
+    .insert(feedbackData);
+
+  if (error) {
+    console.error("Supabase feedback insert error:", error);
+    throw error;
+  }
+
+  // Send the notification separately.
+  try {
+    const { error: notificationError } = await supabase.functions.invoke(
+      "send-notification",
+      {
+        body: {
+          type: "feedback",
+          data: {
+            name: feedbackData.name,
+            location: feedbackData.location,
+            rating: feedbackData.rating,
+            review: feedbackData.review,
+          },
+        },
+      }
+    );
+
+    if (notificationError) {
+      console.error("Feedback email notification failed:", notificationError);
+    }
+  } catch (notificationError) {
+    console.error("Feedback email notification failed:", notificationError);
+  }
 
   return true;
 };
@@ -23,6 +55,7 @@ export const getApprovedFeedback = async () => {
     .order("created_at", { ascending: false });
 
   if (error) throw error;
+
   return data || [];
 };
 
@@ -33,21 +66,20 @@ export const getAllFeedback = async () => {
     .order("created_at", { ascending: false });
 
   if (error) throw error;
+
   return data || [];
 };
 
 export const updateFeedbackStatus = async (id, status) => {
   const { data, error } = await supabase
     .from("feedback")
-    .update({
-      status,
-      updated_at: new Date().toISOString(),
-    })
+    .update({ status })
     .eq("id", id)
     .select()
     .single();
 
   if (error) throw error;
+
   return data;
 };
 
@@ -60,8 +92,6 @@ export const deleteFeedback = async (id) => {
   if (error) throw error;
 };
 
-// Listen for feedback changes.
-// Each subscriber reloads data according to its own RLS permissions.
 export const subscribeToFeedback = (onChange) => {
   const channel = supabase
     .channel(`feedback-live-${Math.random().toString(36).slice(2)}`)
@@ -84,3 +114,4 @@ export const subscribeToFeedback = (onChange) => {
     supabase.removeChannel(channel);
   };
 };
+ 

@@ -2,7 +2,7 @@
 import { supabase } from "../lib/supabaseClient";
 
 export const createEnquiry = async (enquiry) => {
-  const { error } = await supabase.from("enquiries").insert({
+  const enquiryData = {
     name: enquiry.name.trim(),
     email: enquiry.email?.trim() || null,
     phone: enquiry.phone.trim(),
@@ -15,11 +15,44 @@ export const createEnquiry = async (enquiry) => {
     property_type: enquiry.propertyType?.trim() || null,
     message: enquiry.message?.trim() || null,
     status: "new",
-  });
+  };
+
+  // Save the enquiry first. This is the primary operation.
+  const { error } = await supabase
+    .from("enquiries")
+    .insert(enquiryData);
 
   if (error) {
     console.error("Supabase enquiry insert error:", error);
     throw error;
+  }
+
+  // Send an email notification separately.
+  // Notification failure must not make a saved enquiry look unsuccessful.
+  try {
+    const { error: notificationError } = await supabase.functions.invoke(
+      "send-notification",
+      {
+        body: {
+          type: "enquiry",
+          data: {
+            name: enquiryData.name,
+            email: enquiryData.email,
+            phone: enquiryData.phone,
+            enquiryType: enquiryData.enquiry_type,
+            property: enquiryData.property,
+            propertyType: enquiryData.property_type,
+            message: enquiryData.message,
+          },
+        },
+      }
+    );
+
+    if (notificationError) {
+      console.error("Enquiry email notification failed:", notificationError);
+    }
+  } catch (notificationError) {
+    console.error("Enquiry email notification failed:", notificationError);
   }
 
   return true;
@@ -58,7 +91,6 @@ export const deleteEnquiry = async (id) => {
   if (error) throw error;
 };
 
-// Listen for new enquiries and changes made by admins.
 export const subscribeToEnquiries = (onChange) => {
   const channel = supabase
     .channel("admin-enquiries-live")
