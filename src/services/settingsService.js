@@ -89,7 +89,29 @@ export async function updateSiteSettings(settings) {
   return getSiteSettings();
 }
 
-export async function updateAdminPassword(newPassword) {
+
+export async function updateAdminPassword(currentPassword, newPassword) {
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError) throw userError;
+  if (!user?.email) {
+    throw new Error("Administrator account not found.");
+  }
+
+  // Verify the current password
+  const { error: verifyError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: currentPassword,
+  });
+
+  if (verifyError) {
+    throw new Error("Current password is incorrect.");
+  }
+
+  // Update to the new password
   const { data, error } = await supabase.auth.updateUser({
     password: newPassword,
   });

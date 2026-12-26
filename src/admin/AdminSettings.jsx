@@ -38,6 +38,7 @@ function AdminSettings() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [passwords, setPasswords] = useState({
+    current: "",
     password: "",
     confirm: "",
   });
@@ -98,6 +99,11 @@ function AdminSettings() {
     setError("");
     setMessage("");
 
+    if (!passwords.current) {
+      setError("Please enter your current password.");
+      return;
+    }
+
     if (passwords.password.length < 8) {
       setError("Your new password must contain at least 8 characters.");
       return;
@@ -108,11 +114,25 @@ function AdminSettings() {
       return;
     }
 
+    if (passwords.current === passwords.password) {
+      setError("Your new password must be different from your current password.");
+      return;
+    }
+
     setSaving(true);
 
     try {
-      await updateAdminPassword(passwords.password);
-      setPasswords({ password: "", confirm: "" });
+      await updateAdminPassword(
+        passwords.current,
+        passwords.password
+      );
+
+      setPasswords({
+        current: "",
+        password: "",
+        confirm: "",
+      });
+
       setMessage("Administrator password updated successfully.");
     } catch (err) {
       console.error("Password update failed:", err);
@@ -230,6 +250,23 @@ function AdminSettings() {
           className="settings-password-form"
           onSubmit={handlePasswordUpdate}
         >
+
+          <div className="settings-field">
+            <label htmlFor="current-password">Current Password</label>
+            <input
+              id="current-password"
+              type="password"
+              autoComplete="current-password"
+              value={passwords.current}
+              onChange={(event) =>
+                setPasswords((current) => ({
+                  ...current,
+                  current: event.target.value,
+                }))
+              }
+              required
+            />
+          </div>
           <div className="settings-field">
             <label htmlFor="new-password">New Password</label>
             <input
