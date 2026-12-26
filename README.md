@@ -1,91 +1,136 @@
 # ESTATELY — Premium Luxury Real Estate
 
-A premium real estate website built to showcase luxury residential properties across Delhi NCR. ESTATELY combines an elegant browsing experience with property management, enquiry handling, and a secure admin dashboard.
+A premium full-stack real estate platform designed to showcase residential properties across Delhi NCR. Built with React and Supabase, ESTATELY combines an elegant property discovery experience with a database-driven property inventory and a protected administrator workspace.
 
-**Live Website:** https://estately-drab.vercel.app
+**Live Website:** https://estately-drab.vercel.app  
+**GitHub Repository:** https://github.com/manasomer0902/ESTATELY
 
-## Overview
+---
 
-ESTATELY is a full-stack real estate web application designed around a refined dark visual identity, responsive layouts, and a database-driven property inventory.
-
-Visitors can explore property listings, search and filter properties, view detailed property information, and submit enquiries. Administrators can manage listings and moderate customer feedback through a protected dashboard.
-
-## Features
+## 📸 Screenshots
 
 ### Public Website
 
-- Premium luxury-inspired interface.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/01-homepage.png" alt="ESTATELY homepage" width="100%">
+      <p align="center"><b>Homepage</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/02-properties.png" alt="Property listings" width="100%">
+      <p align="center"><b>Property Listings</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/03-property-details.png" alt="Property details and gallery" width="100%">
+      <p align="center"><b>Property Details</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/04-about.png" alt="About ESTATELY" width="100%">
+      <p align="center"><b>About Us</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/05-services.png" alt="ESTATELY services" width="100%">
+      <p align="center"><b>Our Services</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/06-contact.png" alt="Contact ESTATELY" width="100%">
+      <p align="center"><b>Contact</b></p>
+    </td>
+  </tr>
+</table>
+
+### Admin Workspace
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/07-admin-dashboard.png" alt="Admin dashboard overview" width="100%">
+      <p align="center"><b>Dashboard Overview</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/08-admin-properties.png" alt="Admin property management" width="100%">
+      <p align="center"><b>Property Management</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="screenshots/09-admin-enquiries.png" alt="Admin enquiry management" width="100%">
+      <p align="center"><b>Enquiry Management</b></p>
+    </td>
+    <td width="50%">
+      <img src="screenshots/10-admin-feedback.png" alt="Admin customer feedback moderation" width="100%">
+      <p align="center"><b>Customer Feedback</b></p>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2">
+      <img src="screenshots/11-admin-settings.png" alt="Admin settings and website control centre" width="100%">
+      <p align="center"><b>Website Settings &amp; Control Centre</b></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## ✨ Features
+
+### Public Website
+- Premium, dark luxury-inspired visual identity.
 - Responsive desktop, tablet and mobile layouts.
-- Homepage with featured property collection.
+- Homepage with featured properties.
 - Dynamic property listing and detail pages.
 - Property search by location and keywords.
 - Filters for region, property type and budget.
 - Sorting by newest and price.
-- Property image galleries.
-- Amenities and neighbourhood information.
-- Enquiry forms and WhatsApp integration.
+- Property image galleries, amenities and neighbourhood information.
+- Customer enquiry forms and WhatsApp integration.
 - Customer feedback and testimonials.
 
-### Admin Dashboard
-
-- Secure admin authentication.
-- Protected admin routes.
-- Property creation, editing and deletion.
-- Property publishing and unpublishing.
+### Admin Workspace
+- Secure administrator authentication and protected routes.
+- Property creation, editing, deletion and publishing controls.
 - Property image uploads and gallery management.
-- Enquiry management.
-- Feedback moderation.
+- Customer enquiry management.
+- Customer feedback moderation.
 - Dashboard statistics and recent activity.
 - Realtime updates for property, enquiry and feedback data.
+- Website settings for general information, contact details, social links and SEO defaults.
+- Administrator password management through Supabase Auth.
 
-### Backend and Notifications
-
-- Supabase database integration.
-- Supabase authentication.
+### Backend & Notifications
+- Supabase database and PostgreSQL.
+- Supabase Authentication.
 - Row Level Security (RLS).
 - Supabase Storage for property images.
 - Supabase Realtime subscriptions.
 - Supabase Edge Function for email notifications.
 - Resend email integration.
 
-## Technology Stack
+---
 
-| Technology    | Purpose                                        |
-| ------------- | ---------------------------------------------- |
-| React         | Frontend                                       |
-| Vite          | Development and build tooling                  |
-| React Router  | Client-side routing                            |
-| Framer Motion | Animations and transitions                     |
-| Lucide React  | Icons                                          |
-| Supabase      | Database, authentication, storage and realtime |
-| Resend        | Email notifications                            |
-| Vercel        | Deployment                                     |
+## 🛠️ Technology Stack
 
-## Project Structure
+| Technology | Purpose |
+|---|---|
+| React | Frontend application |
+| Vite | Development server and production build |
+| JavaScript | Application logic |
+| React Router | Client-side routing |
+| Framer Motion | Animations and transitions |
+| Lucide React | Interface icons |
+| Supabase | Database, authentication, storage and realtime |
+| PostgreSQL | Relational database |
+| Resend | Email notifications |
+| Vercel | Deployment and hosting |
 
-```text
-ESTATELY/
-├── public/
-├── src/
-│   ├── admin/
-│   ├── components/
-│   │   ├── home/
-│   │   └── property/
-│   ├── context/
-│   ├── lib/
-│   ├── pages/
-│   ├── services/
-│   ├── utils/
-│   ├── App.jsx
-│   └── main.jsx
-├── .env.example
-├── .gitignore
-├── index.html
-├── package.json
-└── README.md
-```
+---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### 1. Clone the repository
 
@@ -109,7 +154,7 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 ```
 
-Use your own Supabase project credentials. Never commit private API keys or service-role keys.
+Use your own Supabase project credentials. Never commit private API keys, service-role keys or Resend secrets.
 
 ### 4. Start the development server
 
@@ -117,50 +162,77 @@ Use your own Supabase project credentials. Never commit private API keys or serv
 npm run dev
 ```
 
-### 5. Build for production
-
-```bash
-npm run build
-```
-
-### 6. Run lint checks
+### 5. Run lint checks and production build
 
 ```bash
 npm run lint
+npm run build
 ```
 
-## Backend Configuration
+---
 
-ESTATELY uses Supabase for its backend infrastructure.
+## 📁 Project Structure
 
-The project requires the appropriate database tables, authentication configuration, Row Level Security policies, and the `property-images` storage bucket.
+```text
+ESTATELY/
+├── public/
+├── screenshots/
+│   ├── 01-homepage.png
+│   ├── 02-properties.png
+│   ├── 03-property-details.png
+│   ├── 04-about.png
+│   ├── 05-services.png
+│   ├── 06-contact.png
+│   ├── 07-admin-dashboard.png
+│   ├── 08-admin-properties.png
+│   ├── 09-admin-enquiries.png
+│   ├── 10-admin-feedback.png
+│   └── 11-admin-settings.png
+├── src/
+│   ├── admin/
+│   ├── components/
+│   ├── context/
+│   ├── hooks/
+│   ├── lib/
+│   ├── pages/
+│   ├── services/
+│   ├── utils/
+│   ├── App.jsx
+│   └── main.jsx
+├── .env.example
+├── .gitignore
+├── index.html
+├── package.json
+└── README.md
+```
 
-Email notifications are handled by a Supabase Edge Function integrated with Resend. The Resend API key must remain in Supabase Edge Function secrets, never in frontend environment variables.
+---
 
-## Deployment
+## 🔐 Security
 
-The production website is deployed on Vercel:
-
-https://estately-drab.vercel.app
-
-## Security
-
-- Admin pages are protected by authentication.
-- Database access is controlled through Row Level Security.
+- Administrator routes are protected through authentication.
+- Database access is controlled through Row Level Security policies.
 - Public property access is restricted to published listings.
-- Private API keys are kept outside the frontend.
-- Email notifications are processed server-side.
+- Frontend environment variables contain only the required Supabase URL and publishable key.
+- Private service-role and email-provider secrets remain server-side.
 
-## Project Status
+---
 
-ESTATELY has completed its core website development, property management, backend integration, responsive optimization, SEO and deployment phases.
+## 🌐 Deployment
 
-The project includes a live property inventory, enquiry handling, feedback moderation, email notifications and realtime data synchronization.
+The production application is deployed on Vercel.
 
-## Author
+**Live Demo:** https://estately-drab.vercel.app
+
+---
+
+## 👨‍💻 Author
 
 **Manas Omer**
 
-GitHub: https://github.com/manasomer0902
+- GitHub: https://github.com/manasomer0902
+- LinkedIn: https://www.linkedin.com/in/manas-omer-6066b5287/
 
-LinkedIn: https://www.linkedin.com/in/manas-omer-6066b5287/
+---
+
+*Designed and developed with attention to detail.*
